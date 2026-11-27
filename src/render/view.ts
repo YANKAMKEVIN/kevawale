@@ -382,10 +382,10 @@ export class BoardView {
     ctx.font = `800 ${big}px Nunito, system-ui, sans-serif`;
     l.stores.forEach((s, i) => {
       const n = this.field.count(12 + i);
-      let cx = s.x + s.w / 2;
+      const cx = s.x + s.w / 2;
       let cy = s.y + s.h / 2;
       if (l.portrait) cy = i === 0 ? s.y + s.h + big * 0.15 : s.y - big * 0.15;
-      else cx = i === 0 ? s.x + s.w + big * 0.15 : s.x - big * 0.15;
+      else cy = i === 0 ? s.y + s.h + big * 0.1 : s.y - big * 0.1;
       const rad = big * 0.95;
       const g = ctx.createLinearGradient(cx, cy - rad, cx, cy + rad);
       g.addColorStop(0, '#f6dc94');

@@ -271,7 +271,7 @@ button { font: inherit; color: inherit; }
 }
 .dialog h2 { margin: 0 0 6px; font-family: var(--serif); font-size: 40px; color: var(--gold-light); }
 .dialog .final { font-family: var(--sans); font-variant-numeric: lining-nums; font-size: 52px; font-weight: 700; margin: 4px 0; }
-.dialog .final small { font-size: 22px; color: var(--ivory-dim); }
+.dialog .final small { margin: 0 14px; font-size: 22px; color: var(--ivory-dim); }
 .dialog .menu { margin: 18px auto 0; }
 .result-stars { display: flex; justify-content: center; gap: 10px; margin: 10px 0; }
 .goal-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; font-size: 14px; text-align: left; }

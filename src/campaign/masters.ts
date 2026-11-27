@@ -48,7 +48,7 @@ export const MASTERS: readonly Master[] = [
     portrait: 'm1',
     profile: p(1, 0, 3, 0.5, 0.2, 0.1),
     starter: 0,
-    intro: 'Assieds-toi, mon enfant. Prends les graines d’une de tes cases et sème-les une à une vers la droite. Le reste viendra tout seul.',
+    intro: 'Assieds-toi, mon enfant. Prends les graines d’une de tes cases et sème-les une à une, case après case, dans le sens du jeu. Le reste viendra tout seul.',
     lesson: 'Si ta dernière graine tombe chez l’adversaire et que la case compte 2 ou 3 graines, tu les prends.',
     onWin: 'Ah ! Tes mains ont déjà compris ce que ta tête ignore encore. Va voir Tonton Ekané au marché.',
     onLose: 'Ce n’est rien. Les graines reviennent toujours à celui qui revient.',

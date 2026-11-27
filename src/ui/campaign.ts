@@ -18,7 +18,7 @@ export function campaignMap(save: SaveData, onPick: (m: Master) => void, onBack:
     const card = h(
       'button.card.master',
       { class: open ? undefined : 'locked', 'data-master': m.id, 'aria-disabled': String(!open), onclick: () => open && onPick(m) },
-      painting(m.portrait, '', m.name, initials(m.name)),
+      open ? painting(m.portrait, '', m.name, initials(m.name)) : h('div.painting.fallback', {}, h('span.monogram', {}, '?')),
       h(
         'div',
         {},
@@ -87,7 +87,7 @@ export function resultDialog(opts: {
   const reason =
     outcome.reason === 'famine' ? 'Famine : chacun a ramassé son camp.' : outcome.reason === 'bloque' ? 'Partie bloquée : chacun a ramassé son camp.' : outcome.reason === 'abandon' ? 'Abandon.' : '';
   const stars = update ? h('div.result-stars', {}, ...update.stars.map((s, i) => h('i.star.big', { class: `${s ? 'on' : ''} ${update.newStars[i] ? 'pop' : ''}`.trim(), style: `animation-delay:${0.25 + i * 0.25}s` }))) : null;
-  const goals = master && update ? h('ul.goal-list', {}, ...master.stars.map((g, i) => h('li', { class: update.stars[i] ? 'ok' : undefined }, update.stars[i] ? '✓' : '·', goalText(g)))) : null;
+  const goals = master && update ? h('ul.goal-list', {}, ...master.stars.map((g, i) => h('li', { class: update.stars[i] ? 'ok' : undefined }, h('span', {}, update.stars[i] ? '✓' : '·'), h('span', {}, goalText(g))))) : null;
   const quote = master ? h('p.quote', { style: 'font-size:18px' }, won ? master.onWin : master.onLose) : null;
   return h(
     'div.overlay',
@@ -96,7 +96,7 @@ export function resultDialog(opts: {
       'div.dialog',
       { role: 'dialog', 'aria-label': title },
       h('h2', {}, title),
-      h('div.final', {}, `${scores[0]}`, h('small', {}, ' · '), `${scores[1]}`),
+      h('div.final', {}, `${scores[0]}`, h('small', {}, '  ·  '), `${scores[1]}`),
       reason ? h('div.sub', {}, reason) : null,
       stars,
       goals,
