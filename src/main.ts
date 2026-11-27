@@ -1,0 +1,250 @@
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/700.css';
+import '@fontsource/cormorant-garamond/600-italic.css';
+import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import './ui/style.css';
+import { levelProfile, LEVELS } from './ai/search';
+import type { AiProfile } from './ai/search';
+import { AiClient } from './ai/client';
+import { audio } from './audio/audio';
+import { MASTERS, MASTER_BY_ID } from './campaign/masters';
+import type { Master } from './campaign/masters';
+import { recordCampaign, recordQuick, totalStars } from './campaign/progress';
+import type { CampaignUpdate } from './campaign/progress';
+import { legalMoves } from './core/rules';
+import type { Outcome, Player } from './core/rules';
+import { GameController } from './game/controller';
+import type { Side } from './game/controller';
+import { Session } from './game/session';
+import { browserStore, loadSave, writeSave } from './save/store';
+import type { SaveData } from './save/schema';
+import { asset, clear } from './ui/dom';
+import { campaignMap, endingScreen, masterIntro, pauseDialog, resultDialog } from './ui/campaign';
+import { quickSetup, rulesScreen, settingsScreen, titleScreen } from './ui/menus';
+
+declare const __APP_VERSION__: string;
+
+const params = new URLSearchParams(location.search);
+/** Mode test : animations instantanées et IA plafonnée (parcours automatisé). */
+const FAST = params.has('rapide');
+const AI_CAP = params.has('capia') ? Math.max(1, Number(params.get('capia')) || 1) : 0;
+
+const store = browserStore();
+const loaded = loadSave(store);
+const save: SaveData = loaded.data;
+const app = document.getElementById('app') as HTMLElement;
+const ai = new AiClient();
+let game: GameController | null = null;
+let woodImg: HTMLImageElement | null = null;
+
+const persist = (): void => {
+  writeSave(store, save);
+};
+
+function applySettings(): void {
+  audio.setVolumes(save.settings.sfx, save.settings.music);
+}
+applySettings();
+
+function capped(p: AiProfile): AiProfile {
+  return AI_CAP ? { ...p, depth: Math.min(p.depth, AI_CAP), timeMs: 0, blunder: Math.max(p.blunder, 0.5) } : p;
+}
+
+function show(el: HTMLElement): void {
+  game?.destroy();
+  game = null;
+  clear(app);
+  app.append(el);
+  app.dataset.screen = el.dataset.screen ?? '';
+}
+
+// Le premier geste débloque l'audio et lance la musique.
+window.addEventListener(
+  'pointerdown',
+  () => {
+    audio.unlock();
+    audio.startMusic();
+  },
+  { once: true },
+);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persist();
+});
+
+function home(): void {
+  const resume = save.current ? () => resumeGame() : null;
+  show(
+    titleScreen(
+      {
+        resume,
+        campaign: () => show(campaignMap(save, (m) => intro(m), home)),
+        quick: () => show(quickSetup(save, (lvl, starter) => startQuick(lvl, starter), home)),
+        duo: () => startDuo(),
+        rules: () => show(rulesScreen(home)),
+        settings: () =>
+          show(
+            settingsScreen(
+              save.settings,
+              () => {
+                applySettings();
+                persist();
+              },
+              () => {
+                store.removeItem('kevawale.save');
+                store.removeItem('kevawale.save.bak');
+                location.reload();
+              },
+              home,
+            ),
+          ),
+      },
+      __APP_VERSION__,
+      totalStars(save),
+    ),
+  );
+}
+
+function intro(m: Master): void {
+  show(masterIntro(m, save, () => startCampaign(m), () => show(campaignMap(save, (x) => intro(x), home))));
+}
+
+function sidesFor(s: Session): [Side, Side] {
+  const me: Side = { name: 'Toi', status: 'Sud', portrait: null, accent: '#d4a64a', profile: null };
+  if (s.mode === 'duo') return [{ ...me, name: 'Joueur Sud', status: 'Rangée du bas' }, { name: 'Joueur Nord', status: 'Rangée du haut', portrait: null, accent: '#2b3a67', profile: null }];
+  if (s.mode === 'campagne') {
+    const m = MASTER_BY_ID.get(s.masterId ?? '') ?? (MASTERS[0] as Master);
+    return [me, { name: m.name, status: m.title, portrait: m.portrait, accent: m.accent, profile: capped(m.profile) }];
+  }
+  const l = LEVELS.find((x) => x.id === s.level) ?? LEVELS[2]!;
+  return [me, { name: l.name, status: `Adversaire · niveau ${l.id}/6`, portrait: null, accent: '#c45a32', profile: capped(levelProfile(l.id)) }];
+}
+
+function run(s: Session, lesson?: string): void {
+  show(document.createElement('div'));
+  app.dataset.screen = 'jeu';
+  save.current = s.toSaved();
+  persist();
+  game = new GameController(app, s, sidesFor(s), ai, {
+    settings: () => save.settings,
+    fast: FAST,
+    lesson,
+    onPersist: (x) => {
+      save.current = x.outcome ? null : x.toSaved();
+      persist();
+    },
+    onFinish: (x, o) => finish(x, o),
+    onMenu: () => pause(s),
+  });
+  if (woodImg) game.view.setWood(woodImg);
+}
+
+function startCampaign(m: Master): void {
+  run(new Session({ mode: 'campagne', masterId: m.id, starter: m.starter }), m.lesson);
+}
+function startQuick(level: number, starter: Player): void {
+  run(new Session({ mode: 'rapide', level, starter }));
+}
+function startDuo(): void {
+  run(new Session({ mode: 'duo', starter: 0 }));
+}
+function resumeGame(): void {
+  const s = save.current ? Session.fromSaved(save.current) : null;
+  if (!s) {
+    save.current = null;
+    persist();
+    return home();
+  }
+  run(s);
+}
+
+function restart(s: Session): void {
+  if (s.mode === 'campagne') startCampaign(MASTER_BY_ID.get(s.masterId ?? '') ?? (MASTERS[0] as Master));
+  else if (s.mode === 'rapide') startQuick(s.level, s.starter);
+  else startDuo();
+}
+
+function pause(s: Session): void {
+  if (!game) return;
+  const dlg = pauseDialog({
+    resume: () => dlg.remove(),
+    restart: () => restart(s),
+    resign:
+      s.mode === 'duo' || s.outcome
+        ? null
+        : () => {
+            dlg.remove();
+            finish(s, s.resign());
+          },
+    quit: () => {
+      persist();
+      home();
+    },
+  });
+  game.root.append(dlg);
+}
+
+function finish(s: Session, o: Outcome): void {
+  save.current = null;
+  const st = s.state;
+  const scores: [number, number] = [st.scores[0], st.scores[1]];
+  let update: CampaignUpdate | null = null;
+  const master = s.mode === 'campagne' ? (MASTER_BY_ID.get(s.masterId ?? '') ?? null) : null;
+  if (master) {
+    update = recordCampaign(save, master.id, { won: o.winner === 0, myScore: scores[0], theirScore: scores[1], plies: s.plies, usedAssist: s.usedAssist });
+  } else if (s.mode === 'rapide') recordQuick(save, s.level, o.winner);
+  else save.duo++;
+  save.seedsCaptured += scores[0];
+  persist();
+  const nextMaster = master && o.winner === 0 ? MASTERS[master.index] : undefined;
+  let next: (() => void) | null = null;
+  if (update?.completed) next = () => ending();
+  else if (nextMaster) next = () => intro(nextMaster);
+  const sides = sidesFor(s);
+  const dlg = resultDialog({
+    outcome: o,
+    scores,
+    names: [sides[0].name, sides[1].name],
+    duo: s.mode === 'duo',
+    master,
+    update,
+    actions: { again: () => restart(s), next, menu: () => home() },
+  });
+  const delay = FAST ? 0 : 900;
+  setTimeout(() => game?.root.append(dlg), delay);
+}
+
+function ending(): void {
+  save.endingSeen = true;
+  persist();
+  show(endingScreen(save, home));
+}
+
+/** Préchargement de la texture du plateau (si présente). */
+const wood = new Image();
+wood.onload = () => {
+  woodImg = wood;
+  game?.view.setWood(wood);
+};
+wood.src = asset('bois.webp');
+
+/** Accès pour les tests automatisés (lecture seule, aucun effet sur le jeu). */
+(window as unknown as { __kevawale: unknown }).__kevawale = {
+  save: () => JSON.parse(JSON.stringify(save)) as SaveData,
+  loadSource: loaded.source,
+  game: () => {
+    if (!game) return null;
+    const s = game.session;
+    const l = game.view.currentLayout;
+    return { state: s.state, legal: s.isHumanTurn() ? legalMoves(s.state) : [], human: s.isHumanTurn(), outcome: s.outcome, pits: l.pits, busy: game.root.dataset.busy === 'true' };
+  },
+};
+
+if ('serviceWorker' in navigator && import.meta.env.PROD && !FAST) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
+  });
+}
+
+home();
