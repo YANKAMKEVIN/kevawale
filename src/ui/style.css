@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; }
 .title-art::after {
   content: '';
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(18, 10, 6, 0.2) 0%, rgba(18, 10, 6, 0.1) 35%, rgba(18, 10, 6, 0.85) 70%, var(--ebony) 100%);
+  background: linear-gradient(180deg, rgba(18, 10, 6, 0.15) 0%, rgba(18, 10, 6, 0.1) 25%, rgba(18, 10, 6, 0.7) 45%, rgba(18, 10, 6, 0.93) 62%, var(--ebony) 100%);
 }
 .title-art.fallback {
   background:
@@ -298,3 +298,8 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* L'illustration de titre couvre tout l'écran, derrière le contenu. */
+.painting.title-art { position: absolute; inset: 0; z-index: 0; border: 0; background: var(--ebony); }
+.painting.title-art img { object-position: 50% 40%; }
+.title-screen > :not(.title-art), .ending > :not(.title-art) { position: relative; z-index: 1; }

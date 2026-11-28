@@ -137,7 +137,7 @@ export function endingScreen(save: SaveData, onDone: () => void): HTMLElement {
   return h(
     'div.screen.ending',
     { 'data-screen': 'fin' },
-    painting('fin', 'title-art', '', ''),
+    painting('titre', 'title-art', '', ''),
     h('p.crown', {}, 'Maître des Graines d’Or'),
     h('div.ornament'),
     h('p.quote', {}, 'D’Ebolowa à Foumban, huit maîtres se sont inclinés. Les anciens disent que les graines choisissent leur joueur. Elles t’ont choisi.'),

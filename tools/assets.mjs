@@ -13,7 +13,7 @@ const OUT = 'public/assets';
 mkdirSync(OUT, { recursive: true });
 
 /** id -> [largeur, qualité] */
-const SPEC = { titre: [1600, 78], fin: [1600, 78], bois: [1024, 80] };
+const SPEC = { titre: [1600, 78], bois: [768, 80] };
 for (let i = 1; i <= 8; i++) SPEC[`m${i}`] = [720, 78];
 for (const [id, [w, q]] of Object.entries(SPEC)) {
   const src = join(SRC, `${id}.png`);
