@@ -286,9 +286,10 @@ class GameViewModel(
         mover: Player,
     ) {
         val gain = r.gain
+        val outcome = r.outcome
         when {
-            r.sweep != null && r.outcome != null ->
-                showToast(if (r.outcome.reason == EndReason.FAMINE) ToastMessage.Famine else ToastMessage.Stalled, info = true)
+            r.sweep != null && outcome != null ->
+                showToast(if (outcome.reason == EndReason.FAMINE) ToastMessage.Famine else ToastMessage.Stalled, info = true)
             r.grandSlam -> showToast(ToastMessage.GrandSlam, info = true)
             gain > 0 ->
                 showToast(

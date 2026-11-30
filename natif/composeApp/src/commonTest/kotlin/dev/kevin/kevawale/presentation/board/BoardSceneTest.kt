@@ -38,7 +38,7 @@ class BoardSceneTest {
         val events = run(scene, 0, 3000)
         assertEquals(r.path.size, events.count { it is SeedEvent.Drop })
         assertFalse(scene.isAnimating)
-        assertTrue(scene.field.matches(r.state))
+        assertTrue(scene.seedField.matches(r.state))
     }
 
     @Test
@@ -65,7 +65,7 @@ class BoardSceneTest {
         run(scene, 1200, 6000)
         assertTrue(scene.particles.isEmpty())
         assertTrue(scene.flashes.isEmpty())
-        assertTrue(scene.field.matches(r.state))
+        assertTrue(scene.seedField.matches(r.state))
     }
 
     @Test
@@ -73,7 +73,7 @@ class BoardSceneTest {
         val scene = BoardScene(Awale.initialState(Player.SOUTH))
         val after = Match.start(MatchMode.DUO, Player.SOUTH).apply(3).state
         scene.sync(after)
-        assertTrue(scene.field.matches(after))
+        assertTrue(scene.seedField.matches(after))
     }
 
     @Test

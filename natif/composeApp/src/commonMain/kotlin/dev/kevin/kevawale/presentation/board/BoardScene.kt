@@ -37,7 +37,7 @@ class BoardScene(
     initial: GameState,
     private val random: Random = Random(SEED),
 ) {
-    val field = SeedField(initial)
+    val seedField = SeedField(initial)
     val particles = ArrayList<Particle>()
 
     /** Cases capturées récemment : instant de l'éclat. */
@@ -46,11 +46,11 @@ class BoardScene(
     private var running: Long? = null
     private var lastFrame = -1L
 
-    val isAnimating: Boolean get() = field.animating
+    val isAnimating: Boolean get() = seedField.animating
 
     /** Recale les graines sur la position logique quand aucun coup n'est en cours (départ, retour arrière). */
     fun sync(position: GameState) {
-        if (!field.animating && !field.matches(position)) field.reset(position)
+        if (!seedField.animating && !seedField.matches(position)) seedField.reset(position)
     }
 
     /** Démarre l'animation d'un coup (une seule fois par identifiant). */
@@ -60,8 +60,8 @@ class BoardScene(
     ): Boolean {
         if (animation.id == lastStarted) return false
         lastStarted = animation.id
-        if (field.animating) field.finishNow()
-        field.animate(animation.result, animation.mover, now, animation.timing)
+        if (seedField.animating) seedField.finishNow()
+        seedField.animate(animation.result, animation.mover, now, animation.timing)
         running = animation.id
         return true
     }
@@ -72,7 +72,7 @@ class BoardScene(
     ): SceneTick {
         val dt = if (lastFrame < 0) FRAME_MS else (now - lastFrame).toFloat().coerceIn(0f, MAX_DT)
         lastFrame = now
-        val events = field.update(now)
+        val events = seedField.update(now)
         for (e in events) {
             if (e is SeedEvent.Captured) {
                 flashes[e.pit] = now
@@ -82,7 +82,7 @@ class BoardScene(
         flashes.entries.removeAll { now - it.value > FLASH_MS }
         stepParticles(dt / FRAME_MS)
         var finished: Long? = null
-        if (!field.animating && running != null) {
+        if (!seedField.animating && running != null) {
             finished = running
             running = null
         }

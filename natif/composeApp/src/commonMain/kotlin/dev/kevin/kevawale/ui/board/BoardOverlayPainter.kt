@@ -155,7 +155,7 @@ private fun DrawScope.seeds(
     now: Long,
     brushes: SeedBrushes,
 ) {
-    val field = scene.field
+    val field = scene.seedField
     val placed = field.seeds.map { it to field.position(l, it, now) }.sortedBy { it.second.z }
     val r = l.seedR
     for ((s, p) in placed) {
@@ -189,7 +189,7 @@ private fun DrawScope.labels(
     val fs = max(11f * density, l.cell * LABEL)
     val small = TextStyle(fontSize = (fs / fontScale / density).sp, fontWeight = FontWeight.Bold)
     l.labels.forEachIndexed { i, pos ->
-        val n = scene.field.count(i)
+        val n = scene.seedField.count(i)
         val w = fs * if (n >= 10) 1.9f else 1.5f
         drawRoundRect(
             Color(0x8C0F0804),
@@ -204,7 +204,7 @@ private fun DrawScope.labels(
     val big = max(16f * density, l.cell * STORE_LABEL)
     val bigStyle = TextStyle(fontSize = (big / fontScale / density).sp, fontWeight = FontWeight.ExtraBold, color = KevColors.Ink)
     l.stores.forEachIndexed { i, s ->
-        val n = scene.field.count(12 + i)
+        val n = scene.seedField.count(12 + i)
         val cx = s.cx
         val cy = if (i == 0) s.y + s.h + big * 0.12f else s.y - big * 0.12f
         val rad = big * 0.95f
