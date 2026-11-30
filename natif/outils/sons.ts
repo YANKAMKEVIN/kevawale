@@ -4,7 +4,7 @@
  * Les applis natives jouent ces fichiers avec les lecteurs du système (SoundPool, AVAudioEngine) :
  * aucune synthèse en direct, donc aucun coût processeur pendant la partie.
  *
- *   npm run natif:sons      # régénère natif/partage/sons/*.wav (déterministe)
+ *   npm run natif:sons      # régénère natif/composeApp/src/commonMain/composeResources/files/sons/*.wav (déterministe)
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { OfflineAudioContext } from 'node-web-audio-api';
@@ -12,7 +12,7 @@ import { Audio } from '../../src/audio/audio';
 import { mulberry32 } from '../../src/core/rng';
 
 const RATE = 44100;
-const OUT = new URL('../partage/sons/', import.meta.url);
+const OUT = new URL('../composeApp/src/commonMain/composeResources/files/sons/', import.meta.url);
 
 interface Internals {
   ctx: unknown;
@@ -139,7 +139,7 @@ async function main(): Promise<void> {
     await render(`capture_${chain}_grande`, 1, (a) => a.capture(chain, 3));
   }
   await music();
-  console.log('natif/partage/sons : banque rendue');
+  console.log('sons rendus dans composeApp/src/commonMain/composeResources/files/sons');
 }
 
 void main();

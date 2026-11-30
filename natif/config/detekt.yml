@@ -28,6 +28,8 @@ style:
     active: true
   UnusedPrivateMember:
     active: true
+    # Les aperçus (@Preview) ne sont appelés que par l'IDE.
+    ignoreAnnotated: ['Preview']
   ForbiddenComment:
     active: false
   LoopWithTooManyJumpStatements:
@@ -37,6 +39,8 @@ style:
 naming:
   FunctionNaming:
     ignoreAnnotated: ['Composable']
+    # Noms de tests en phrases entre accents graves (convention Kotlin).
+    excludes: ['**/commonTest/**', '**/jvmTest/**', '**/desktopTest/**', '**/androidTest/**', '**/iosTest/**']
   TopLevelPropertyNaming:
     constantPattern: '[A-Z][_A-Z0-9]*'
   MatchingDeclarationName:
@@ -47,3 +51,7 @@ exceptions:
     allowedExceptionNameRegex: '_|(ignore|expected).*'
   SwallowedException:
     ignoredExceptionTypes: ['NumberFormatException', 'SerializationException', 'IllegalArgumentException', 'IllegalStateException']
+performance:
+  # Copie d'un tableau de deux ou trois éléments : sans effet mesurable ici.
+  SpreadOperator:
+    active: false

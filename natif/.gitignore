@@ -8,3 +8,4 @@ captures/
 iosApp/*.xcodeproj
 iosApp/build/
 xcuserdata/
+apk/
