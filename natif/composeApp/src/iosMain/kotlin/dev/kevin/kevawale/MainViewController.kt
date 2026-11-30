@@ -7,8 +7,8 @@ import dev.kevin.kit.ui.IosHaptics
 import dev.kevin.kit.ui.IosSounds
 import dev.kevin.kit.ui.IosStore
 import dev.kevin.kit.ui.PlatformServices
-import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
+import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
 import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIViewController
@@ -24,7 +24,7 @@ fun MainViewController(): UIViewController {
 }
 
 private fun startGame() {
-    if (GlobalContext.getOrNull() != null) return
+    if (KoinPlatform.getKoinOrNull() != null) return
     val args = NSProcessInfo.processInfo.arguments.map { it.toString() }
     val cap = args.indexOf("-capia").takeIf { it >= 0 }?.let { args.getOrNull(it + 1)?.toIntOrNull() } ?: 0
     val version =
