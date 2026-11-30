@@ -8,6 +8,8 @@
  * Lancer : npm run mobile:test -- [chemin/vers/app.apk]
  * (APK de debug par défaut : il autorise l'inspection de la WebView par adb)
  */
+import { spawn } from 'node:child_process';
+import { createWriteStream, mkdirSync, readFileSync } from 'node:fs';
 import { back, check, diag, finish, front, homeAndBack, inForeground, launch, measureFps, MIN_FPS, rotate, screenPoint, sh, shot, sleep, tapOn, until, VERSION } from './android-kit.mjs';
 
 const APK = process.argv[2] || 'android/app/build/outputs/apk/debug/app-debug.apk';
@@ -40,10 +42,29 @@ async function jouerUnCoup(page) {
   return page.waitForFunction((ply) => (window.__kevawale.game()?.state.ply ?? ply) !== ply, g.state.ply, { timeout: 8000 }).then(() => true, () => false);
 }
 
+// Journal d'Android en continu dans un fichier : il reste lisible même si l'émulateur s'arrête net.
+mkdirSync('e2e/out', { recursive: true });
+const journal = createWriteStream('e2e/out/logcat-continu.txt');
+const logcat = spawn('adb', ['logcat', '-v', 'time'], { stdio: ['ignore', 'pipe', 'ignore'] });
+logcat.stdout.pipe(journal);
+const finJournal = () => {
+  logcat.kill();
+  const lignes = readFileSync('e2e/out/logcat-continu.txt', 'utf8').split('\n');
+  const utiles = lignes.filter((l) => /chromium|WebView|renderer|lowmem|lmkd|kill|crash|SIGSEGV|OOM|ActivityManager|ActivityTaskManager|Capacitor|AndroidRuntime|DEBUG|libc|watchdog|Zygote/i.test(l));
+  console.log(`      journal continu (${lignes.length} lignes), dernières lignes utiles :\n${utiles.slice(-80).map((l) => '      | ' + l.trim()).join('\n')}`);
+};
+
 let error = null;
 try {
   const t0 = Date.now();
   const page = await launch(APK);
+  // Suivi du démarrage (diagnostic si la WebView ne montre pas le titre).
+  for (let k = 0; k < 8; k++) {
+    const v = await page.evaluate(() => ({ url: location.href, ready: document.readyState, app: !!window.__kevawale, screen: document.getElementById('app')?.dataset.screen ?? null })).catch((err) => ({ err: String(err).slice(0, 120) }));
+    console.log(`      démarrage +${k * 3} s : ${JSON.stringify(v)}`);
+    if (v.screen === 'titre' || v.err) break;
+    await sleep(3000);
+  }
   await until(page, 'le jeu démarre', () => !!window.__kevawale && document.getElementById('app').dataset.screen === 'titre' && !!document.querySelector('[data-action=rapide]'), 60000);
   check(true, `appli ouverte et écran titre affiché en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // Charge les polices depuis les fichiers de l'appli (elles ne sont lues qu'à leur premier usage).
@@ -126,6 +147,7 @@ try {
   if (!check(!(await inForeground()), "retour depuis le titre : l'appli se ferme")) await diag('retour au titre');
 } catch (e) {
   error = e;
+  finJournal();
   if (/closed/.test(String(e))) {
     await diag('page de la WebView fermée').catch(() => {});
     console.log((await sh('logcat -d -v time').catch(() => '')).split('\n').filter((l) => /chromium|WebView|renderer|lowmem|lmkd|kill|crash|SIGSEGV|OOM/i.test(l)).slice(-40).map((l) => '      | ' + l.trim()).join('\n'));
