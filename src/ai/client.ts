@@ -22,7 +22,13 @@ export class AiClient {
   private next = 1;
   private pending = new Map<number, (r: AiResponse) => void>();
 
-  constructor() {
+  private started = false;
+
+  /** Le worker naît au premier coup de l'IA, pas au démarrage : l'écran titre arrive plus vite
+   * (et sur Android, la WebView n'a qu'un seul moteur à lancer à l'ouverture de l'appli). */
+  private start(): void {
+    if (this.started) return;
+    this.started = true;
     try {
       this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
       this.worker.onmessage = (e: MessageEvent<AiResponse>) => {
@@ -32,6 +38,9 @@ export class AiClient {
       };
       this.worker.onerror = () => {
         this.worker = null;
+        // Worker introuvable ou planté : les coups en attente se jouent sur le fil principal.
+        for (const [id, cb] of this.pending) cb({ id, move: -1, depth: 0, nodes: 0, error: 'worker' });
+        this.pending.clear();
       };
     } catch {
       this.worker = null;
@@ -39,6 +48,7 @@ export class AiClient {
   }
 
   async think(state: GameState, profile: AiProfile, seed: number): Promise<number> {
+    this.start();
     const id = this.next++;
     if (this.worker) {
       const res = await new Promise<AiResponse>((resolve) => {
