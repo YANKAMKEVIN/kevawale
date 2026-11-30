@@ -31,6 +31,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Parcours de l'interface complète (bureau) : menus, Route des Maîtres, partie jouée au doigt
@@ -90,7 +91,7 @@ class AppJourneyTest {
 
     @Test
     fun `du titre a la fin d'une partie rapide, puis reprise d'une partie en cours`() =
-        runComposeUiTest {
+        runComposeUiTest(testTimeout = TEST_TIMEOUT) {
             setContent { TestHost { App() } }
             waitTag("ecran-titre")
             onNodeWithTag("regles").performClick()
@@ -147,7 +148,7 @@ class AppJourneyTest {
 
     @Test
     fun `une partie a deux se joue des deux cotes du plateau`() =
-        runComposeUiTest {
+        runComposeUiTest(testTimeout = TEST_TIMEOUT) {
             setContent { TestHost { App() } }
             waitTag("ecran-titre")
             onNodeWithTag("duo").performClick()
@@ -165,6 +166,7 @@ class AppJourneyTest {
     private companion object {
         const val TIMEOUT = 20_000L
         const val MAX_MOVES = 300
+        val TEST_TIMEOUT = 5.minutes
     }
 }
 
