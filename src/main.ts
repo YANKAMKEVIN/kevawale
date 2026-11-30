@@ -23,6 +23,8 @@ import type { SaveData } from './save/schema';
 import { asset, clear } from './ui/dom';
 import { campaignMap, endingScreen, masterIntro, pauseDialog, resultDialog } from './ui/campaign';
 import { quickSetup, rulesScreen, settingsScreen, titleScreen } from './ui/menus';
+import { initNatif, isNative } from './native/natif';
+import { BOUTONS_RETOUR, type ActionRetour, type EtatRetour } from './native/retour';
 
 declare const __APP_VERSION__: string;
 
@@ -241,7 +243,40 @@ wood.src = asset('bois.webp');
   },
 };
 
-if ('serviceWorker' in navigator && import.meta.env.PROD && !FAST) {
+// ——— Appli Android : bouton retour et arrière-plan ———
+
+/** Bouton « retour » de l'écran affiché, s'il en a un. */
+function boutonRetour(): HTMLElement | null {
+  for (const sel of BOUTONS_RETOUR) {
+    const el = app.querySelector<HTMLElement>(sel);
+    if (el) return el;
+  }
+  return null;
+}
+
+function dialogue(): EtatRetour['dialogue'] {
+  if (app.querySelector('[data-screen=pause]')) return 'pause';
+  if (app.querySelector('[data-screen=resultat]')) return 'resultat';
+  return null;
+}
+
+initNatif({
+  etatRetour: (): EtatRetour => ({ ecran: app.dataset.screen ?? 'titre', dialogue: dialogue(), bouton: !!boutonRetour() }),
+  retour: (a: Exclude<ActionRetour, 'quitter'>) => {
+    if (a === 'reprendre') app.querySelector<HTMLElement>('[data-screen=pause] [data-action=continuer]')?.click();
+    else if (a === 'menu') app.querySelector<HTMLElement>('[data-screen=resultat] [data-action=menu]')?.click();
+    else if (a === 'pause') { if (game) pause(game.session); }
+    else if (a === 'bouton') boutonRetour()?.click();
+    else home();
+  },
+  veille: (active: boolean) => {
+    audio.suspend(active);
+    if (active) persist();
+  },
+});
+
+// Dans l'appli Android, les fichiers sont déjà embarqués : pas de service worker.
+if ('serviceWorker' in navigator && import.meta.env.PROD && !FAST && !isNative()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
   });

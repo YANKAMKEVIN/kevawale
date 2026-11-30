@@ -31,6 +31,21 @@ npm run build && npm run e2e   # parcours complets Playwright (mobile + ordinate
 
 La CI bloque sur le typage, le lint, les tests unitaires, le build et les parcours Playwright (dont la campagne entière jouée dans le vrai jeu).
 
+## Appli Android
+
+L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevawale/releases/latest/download/kevawale.apk> (l'ouvrir, puis autoriser l'installation).
+
+- Plein écran, écran toujours allumé, icône et écran de démarrage tirés de l'illustration du titre (la main qui sème les graines).
+- Bouton retour :
+  - en partie, il ouvre la pause, puis la referme ;
+  - sur le résultat d'une partie, il ramène au menu ;
+  - ailleurs, il fait comme le bouton « Retour » de l'écran ;
+  - au titre, il quitte l'appli.
+- Quand l'appli passe derrière, le son se coupe et la partie en cours est enregistrée.
+- Tout est embarqué, polices comprises, sans service worker : l'appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l'APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : partie contre l'IA en touchant les cases, bouton retour, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Illustrations
 
 Les illustrations peintes (titre, huit Maîtres, texture d'ébène) sont produites à partir des prompts de `art/prompts`, puis optimisées par `npm run assets <dossier>`. Le jeu reste complet sans elles (replis élégants).
