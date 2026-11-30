@@ -1,6 +1,7 @@
 package dev.kevin.kevawale.presentation.quick
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dev.kevin.kevawale.domain.ai.AiLevels
 import dev.kevin.kevawale.domain.model.Player
 import dev.kevin.kevawale.domain.model.Progress
@@ -9,20 +10,31 @@ import dev.kevin.kevawale.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevawale.presentation.game.GameViewModel
 import dev.kevin.kevawale.presentation.navigation.AppNavigator
 import dev.kevin.kevawale.presentation.navigation.GameLaunch
+import dev.kevin.kevawale.presentation.navigation.GameStartGuard
 import dev.kevin.kevawale.presentation.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlin.random.Random
 
 class QuickSetupViewModel(
-    observeProgress: ObserveProgressUseCase,
+    private val observeProgress: ObserveProgressUseCase,
     private val navigator: AppNavigator,
     private val random: Random = Random.Default,
 ) : ViewModel() {
     private val _state = MutableStateFlow(QuickSetupUiState(levels = levels(observeProgress().value)))
-    val state: StateFlow<QuickSetupUiState> = _state.asStateFlow()
+    private val guard =
+        GameStartGuard(
+            hasSavedGame = { observeProgress().value.current != null },
+            start = { navigator.replace(Route.Game(it)) },
+        )
+
+    val state: StateFlow<QuickSetupUiState> =
+        combine(_state, guard.pending) { s, pending -> s.copy(isReplaceConfirmVisible = pending != null) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, _state.value)
 
     fun onEvent(event: QuickSetupEvent) {
         when (event) {
@@ -43,9 +55,11 @@ class QuickSetupViewModel(
                         StarterChoice.OPPONENT -> Player.NORTH
                         StarterChoice.RANDOM -> GameViewModel.randomStarter(random)
                     }
-                navigator.replace(Route.Game(GameLaunch.Quick(s.selectedLevel, starter)))
+                guard.request(GameLaunch.Quick(s.selectedLevel, starter))
             }
             QuickSetupEvent.BackClicked -> navigator.back()
+            QuickSetupEvent.ReplaceConfirmed -> guard.confirm()
+            QuickSetupEvent.ReplaceDismissed -> guard.dismiss()
         }
     }
 

@@ -39,14 +39,16 @@ import dev.kevin.kevawale.presentation.board.BoardScene
 import dev.kevin.kevawale.presentation.board.SeedEvent
 import dev.kevin.kevawale.presentation.game.BoardUiState
 import dev.kevin.kevawale.presentation.game.MoveAnimation
+import dev.kevin.kevawale.presentation.game.PlayerLabel
 import dev.kevin.kevawale.resources.Res
 import dev.kevin.kevawale.resources.board_description
 import dev.kevin.kevawale.resources.bois
 import dev.kevin.kevawale.resources.pit_advised
 import dev.kevin.kevawale.resources.pit_description
 import dev.kevin.kevawale.resources.pit_playable
-import dev.kevin.kevawale.resources.store_description
+import dev.kevin.kevawale.ui.text.storeDescription
 import org.jetbrains.compose.resources.imageResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -59,12 +61,14 @@ fun BoardView(
     board: BoardUiState,
     animation: MoveAnimation?,
     fast: Boolean,
-    storeNames: List<String>,
+    storeOwners: List<PlayerLabel>,
     onPitTapped: (Int) -> Unit,
     onAnimationFinished: (Long) -> Unit,
     onSeedEvent: (SeedEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onOrientationChanged: (portrait: Boolean) -> Unit = {},
 ) {
+    val orientation by rememberUpdatedState(onOrientationChanged)
     val scene = remember { BoardScene(board.position) }
     val clock = remember { mutableLongStateOf(0L) }
     var pressed by remember { mutableIntStateOf(-1) }
@@ -80,6 +84,7 @@ fun BoardView(
         val h = constraints.maxHeight.toFloat()
         val l = remember(w, h) { BoardLayout.compute(w, h) }
         SideEffect { layout = l }
+        LaunchedEffect(l.portrait) { orientation(l.portrait) }
         val brushes = remember(l.seedR) { SeedBrushes(l.seedR) }
         val staticLayer = remember(l, wood) { Modifier.drawWithCache { onDrawBehind { paintBoard(l, wood) } } }
         val description = stringResource(Res.string.board_description)
@@ -92,7 +97,7 @@ fun BoardView(
                     paintOverlay(l, scene, OverlayInput(latestBoard, pressed, clock.longValue, showHint = true), brushes, measurer)
                 },
         )
-        PitNodes(l, board, storeNames, onPitTapped)
+        PitNodes(l, board, storeOwners, onPitTapped)
     }
 }
 
@@ -170,7 +175,7 @@ private fun SceneClock(
 private fun PitNodes(
     l: BoardLayout,
     board: BoardUiState,
-    storeNames: List<String>,
+    storeOwners: List<PlayerLabel>,
     onPitTapped: (Int) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -178,7 +183,8 @@ private fun PitNodes(
     val advised = stringResource(Res.string.pit_advised)
     l.pits.forEachIndexed { i, p ->
         val legal = i in board.legal
-        val text = stringResource(Res.string.pit_description, i + 1, board.position.pits[i])
+        val seeds = board.position.pits[i]
+        val text = pluralStringResource(Res.plurals.pit_description, seeds, i + 1, seeds)
         Box(
             Modifier
                 .offset { IntOffset((p.x - p.r).roundToInt(), (p.y - p.r).roundToInt()) }
@@ -187,12 +193,7 @@ private fun PitNodes(
                 .semantics {
                     contentDescription = text
                     role = Role.Button
-                    stateDescription =
-                        when {
-                            board.hint == i -> advised
-                            legal -> playable
-                            else -> ""
-                        }
+                    stateDescription = listOfNotNull(playable.takeIf { legal }, advised.takeIf { board.hint == i }).joinToString(", ")
                     if (legal) {
                         onClick {
                             onPitTapped(i)
@@ -203,7 +204,7 @@ private fun PitNodes(
         )
     }
     l.stores.forEachIndexed { i, s ->
-        val text = stringResource(Res.string.store_description, storeNames.getOrElse(i) { "" }, board.position.scores[i])
+        val text = storeOwners.getOrNull(i)?.let { storeDescription(it, board.position.scores[i]) }.orEmpty()
         Box(
             Modifier
                 .offset { IntOffset(s.x.roundToInt(), s.y.roundToInt()) }

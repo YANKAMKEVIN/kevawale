@@ -107,7 +107,7 @@ class GameJourneyTest {
 
     private fun advised(i: Int): Boolean {
         val config = rule.onNodeWithTag("case-$i").fetchSemanticsNode().config
-        return config.getOrElseNullable(SemanticsProperties.StateDescription) { null } == ADVISED
+        return config.getOrElseNullable(SemanticsProperties.StateDescription) { null }?.contains(ADVISED) == true
     }
 
     private companion object {

@@ -17,6 +17,8 @@ data class QuickSetupUiState(
     val levels: List<LevelCardUiState> = emptyList(),
     val selectedLevel: Int = DEFAULT_LEVEL,
     val starter: StarterChoice = StarterChoice.ME,
+    /** Une nouvelle partie effacerait celle en cours : on demande confirmation. */
+    val isReplaceConfirmVisible: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_LEVEL = 3
@@ -35,4 +37,8 @@ sealed interface QuickSetupEvent {
     data object PlayClicked : QuickSetupEvent
 
     data object BackClicked : QuickSetupEvent
+
+    data object ReplaceConfirmed : QuickSetupEvent
+
+    data object ReplaceDismissed : QuickSetupEvent
 }

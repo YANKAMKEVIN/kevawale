@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +43,8 @@ import dev.kevin.kevawale.presentation.game.ResultKind
 import dev.kevin.kevawale.presentation.game.ResultUiState
 import dev.kevin.kevawale.presentation.game.StarUiState
 import dev.kevin.kevawale.resources.Res
+import dev.kevin.kevawale.resources.goal_met
+import dev.kevin.kevawale.resources.goal_missed
 import dev.kevin.kevawale.resources.result_again
 import dev.kevin.kevawale.resources.result_defeat
 import dev.kevin.kevawale.resources.result_draw
@@ -136,13 +140,19 @@ private fun Stars(stars: List<StarUiState>) {
     )
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         stars.forEach { s ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            val goal = goalText(s.goal)
+            val spoken = stringResource(if (s.earned) Res.string.goal_met else Res.string.goal_missed, goal)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
+            ) {
+                // Atteint : coche jade. Manqué : croix terre cuite, nettement lisible (et pas seulement par la couleur).
                 Text(
-                    if (s.earned) "✓" else "·",
-                    style = KevTheme.type.body.copy(color = if (s.earned) KevColors.Jade else KevColors.IvoryFaint),
+                    if (s.earned) "✓" else "✗",
+                    style = KevTheme.type.body.copy(color = if (s.earned) KevColors.Jade else KevColors.Terracotta),
                 )
                 Text(
-                    goalText(s.goal),
+                    goal,
                     style = KevTheme.type.bodySmall.copy(color = if (s.earned) KevColors.Ivory else KevColors.IvoryDim),
                 )
             }

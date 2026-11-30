@@ -81,6 +81,11 @@
     <string name="speed_calm">Posée</string>
     <string name="speed_normal">Normale</string>
     <string name="speed_brisk">Vive</string>
+    <string name="settings_on">activé</string>
+    <string name="settings_off">désactivé</string>
+    <string name="settings_volume_value">%1$d pour cent</string>
+    <string name="goal_met">%1$s : atteint</string>
+    <string name="goal_missed">%1$s : manqué</string>
     <string name="settings_reset">Effacer la progression</string>
     <string name="settings_reset_confirm">Confirmer : tout effacer</string>
 
@@ -91,6 +96,8 @@
     <string name="player_duo_south_status">Rangée du bas</string>
     <string name="player_duo_north">Joueur Nord</string>
     <string name="player_duo_north_status">Rangée du haut</string>
+    <string name="player_duo_south_status_portrait">Colonne de droite</string>
+    <string name="player_duo_north_status_portrait">Colonne de gauche</string>
     <string name="player_level_status">Adversaire · niveau %1$d/%2$d</string>
     <string name="status_your_turn">À toi de jouer</string>
     <string name="status_thinking">réfléchit</string>
@@ -104,10 +111,8 @@
     <string name="toast_stalled">Partie bloquée : chacun ramasse son camp</string>
     <string name="toast_must_feed">Ton adversaire n’a plus de graines : tu dois le nourrir.</string>
     <string name="board_description">Plateau d’awalé</string>
-    <string name="pit_description">Case %1$d, %2$d graines</string>
     <string name="pit_playable">jouable</string>
     <string name="pit_advised">conseillée</string>
-    <string name="store_description">Grenier de %1$s : %2$d graines</string>
 
     <!-- Pause et résultat -->
     <string name="pause_title">Pause</string>
@@ -115,6 +120,10 @@
     <string name="pause_restart">Recommencer</string>
     <string name="pause_resign">Abandonner</string>
     <string name="pause_quit">Quitter (partie gardée)</string>
+    <string name="replace_title">Une partie est en cours</string>
+    <string name="replace_body">Une seule partie est gardée à la fois. En commencer une nouvelle effacera celle qui est en cours.</string>
+    <string name="replace_confirm">Nouvelle partie</string>
+    <string name="replace_cancel">Garder ma partie</string>
     <string name="result_victory">Victoire</string>
     <string name="result_defeat">Défaite</string>
     <string name="result_draw">Partie nulle</string>
@@ -133,4 +142,16 @@
     <string name="ending_quote">D’Ebolowa à Foumban, huit maîtres se sont inclinés. Les anciens disent que les graines choisissent leur joueur. Elles t’ont choisi.</string>
     <string name="ending_stars">%1$d étoiles sur %2$d. Les étoiles manquantes t’attendent encore sur la route.</string>
     <string name="ending_done">Retour au village</string>
+    <plurals name="pit_description">
+        <item quantity="one">Case %1$d, %2$d graine</item>
+        <item quantity="other">Case %1$d, %2$d graines</item>
+    </plurals>
+    <plurals name="store_description">
+        <item quantity="one">Grenier · %1$s : %2$d graine</item>
+        <item quantity="other">Grenier · %1$s : %2$d graines</item>
+    </plurals>
+    <plurals name="store_description_me">
+        <item quantity="one">Ton grenier : %1$d graine</item>
+        <item quantity="other">Ton grenier : %1$d graines</item>
+    </plurals>
 </resources>

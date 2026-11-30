@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -69,6 +72,7 @@ fun GameScreenContent(
     onEvent: (GameEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var boardPortrait by remember { mutableStateOf(false) }
     ScreenBackground(modifier.testTag("ecran-partie")) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Row(
@@ -76,7 +80,7 @@ fun GameScreenContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
-                PlayerCard(state.players[1], side = 1, modifier = Modifier.weight(1f))
+                PlayerCard(state.players[1], side = 1, modifier = Modifier.weight(1f), boardPortrait = boardPortrait)
                 RoundIconButton(
                     KevIcons.Menu,
                     stringResource(Res.string.action_menu),
@@ -88,10 +92,11 @@ fun GameScreenContent(
                 board = state.board,
                 animation = state.animation,
                 fast = state.fast,
-                storeNames = state.players.map { playerName(it.label) },
+                storeOwners = state.players.map { it.label },
                 onPitTapped = { onEvent(GameEvent.PitTapped(it)) },
                 onAnimationFinished = { onEvent(GameEvent.AnimationFinished(it)) },
                 onSeedEvent = { onEvent(GameEvent.BoardEffect(it)) },
+                onOrientationChanged = { boardPortrait = it },
                 modifier = Modifier.weight(1f).fillMaxWidth().testTag("plateau"),
             )
             Row(
@@ -99,7 +104,7 @@ fun GameScreenContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
-                PlayerCard(state.players[0], side = 0, modifier = Modifier.weight(1f))
+                PlayerCard(state.players[0], side = 0, modifier = Modifier.weight(1f), boardPortrait = boardPortrait)
                 RoundIconButton(KevIcons.Undo, stringResource(Res.string.action_undo), {
                     onEvent(GameEvent.UndoClicked)
                 }, Modifier.testTag("annuler"), enabled = state.canUndo)
