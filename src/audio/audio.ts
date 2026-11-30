@@ -176,6 +176,15 @@ export class Audio {
     [67, 64, 62, 57].forEach((m, i) => this.balafon(m, t + i * 0.18, 0.28, this.sfxBus));
   }
 
+  /** Étoile gagnée : note de balafon qui monte à chaque étoile, avec un éclat aigu. */
+  star(index: number): void {
+    const c = this.ctx;
+    if (!c) return;
+    const t = c.currentTime;
+    this.balafon(79 + index * 4, t, 0.34, this.sfxBus);
+    this.balafon(91 + index * 4, t + 0.05, 0.16, this.sfxBus);
+  }
+
   ui(): void {
     const c = this.ctx;
     if (!c) return;
