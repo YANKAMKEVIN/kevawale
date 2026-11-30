@@ -19,13 +19,16 @@
     "mobile:apk": "npm run mobile:sync && cd android && ./gradlew --no-daemon assembleRelease",
     "mobile:test": "node e2e/android.mjs",
     "mobile:ios": "npm run build && node mobile/check-dist.mjs && cap sync ios && node mobile/ios.mjs",
-    "mobile:icones-ios": "node mobile/icones-ios.mjs"
+    "mobile:icones-ios": "node mobile/icones-ios.mjs",
+    "natif:fixtures": "vite-node natif/outils/ecrire-fixtures.ts",
+    "natif:sons": "vite-node natif/outils/sons.ts"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
     "eslint": "^9.39.5",
+    "node-web-audio-api": "^1.0.4",
     "sharp": "0.35.5",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
