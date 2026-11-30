@@ -73,6 +73,8 @@ export function resultDialog(opts: {
   outcome: Outcome;
   scores: readonly [number, number];
   names: [string, string];
+  /** Adversaire affiché en médaillon (portrait peint ou initiales). */
+  opponent?: { name: string; portrait: string | null };
   duo: boolean;
   master: Master | null;
   update: CampaignUpdate | null;
@@ -89,14 +91,24 @@ export function resultDialog(opts: {
   const stars = update ? h('div.result-stars', {}, ...update.stars.map((s, i) => h('i.star.big', { class: `${s ? 'on' : ''} ${update.newStars[i] ? 'pop' : ''}`.trim(), style: `animation-delay:${0.25 + i * 0.25}s` }))) : null;
   const goals = master && update ? h('ul.goal-list', {}, ...master.stars.map((g, i) => h('li', { class: update.stars[i] ? 'ok' : undefined }, h('span', {}, update.stars[i] ? '✓' : '·'), h('span', {}, goalText(g))))) : null;
   const quote = master ? h('p.quote', { style: 'font-size:18px' }, won ? master.onWin : master.onLose) : null;
+  const mood = outcome.winner === null ? 'nul' : opts.duo || won ? 'victoire' : 'defaite';
+  const opp = opts.opponent;
+  const medal =
+    opp && !opts.duo
+      ? opp.portrait
+        ? painting(opp.portrait, 'medal', opp.name, initials(opp.name))
+        : h('div.painting.medal.fallback', {}, h('span.monogram', {}, initials(opp.name) || opp.name.slice(0, 1)))
+      : null;
+  const score = (v: number, who: string) => h('div.score-col', {}, h('b', { 'data-count': String(v) }, String(v)), h('span', {}, who));
   return h(
     'div.overlay',
-    { 'data-screen': 'resultat', 'data-winner': String(outcome.winner) },
+    { 'data-screen': 'resultat', 'data-winner': String(outcome.winner), 'data-mood': mood },
     h(
-      'div.dialog',
+      'div.dialog.result',
       { role: 'dialog', 'aria-label': title },
+      medal,
       h('h2', {}, title),
-      h('div.final', {}, `${scores[0]}`, h('small', {}, '  ·  '), `${scores[1]}`),
+      h('div.final', {}, score(scores[0], opts.names[0]), h('small', {}, '·'), score(scores[1], opts.names[1])),
       reason ? h('div.sub', {}, reason) : null,
       stars,
       goals,

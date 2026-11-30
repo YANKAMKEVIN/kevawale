@@ -25,6 +25,7 @@ import { campaignMap, endingScreen, masterIntro, pauseDialog, resultDialog } fro
 import { quickSetup, rulesScreen, settingsScreen, titleScreen } from './ui/menus';
 import { initNatif, isNative } from './native/natif';
 import { BOUTONS_RETOUR, type ActionRetour, type EtatRetour } from './native/retour';
+import { countUp, seedRain } from './ui/celebrate';
 
 declare const __APP_VERSION__: string;
 
@@ -208,13 +209,31 @@ function finish(s: Session, o: Outcome): void {
     outcome: o,
     scores,
     names: [sides[0].name, sides[1].name],
+    opponent: { name: sides[1].name, portrait: sides[1].portrait },
     duo: s.mode === 'duo',
     master,
     update,
     actions: { again: () => restart(s), next, menu: () => home() },
   });
   const delay = FAST ? 0 : 900;
-  setTimeout(() => game?.root.append(dlg), delay);
+  setTimeout(() => {
+    if (!game) return;
+    game.root.append(dlg);
+    celebrate(dlg, o.winner === 0 || (s.mode === 'duo' && o.winner !== null), update?.stars ?? []);
+  }, delay);
+}
+
+/** Scores qui défilent, pluie de graines à la victoire, une note et une vibration par étoile gagnée. */
+function celebrate(dlg: HTMLElement, won: boolean, stars: readonly boolean[]): void {
+  countUp(dlg, FAST ? 0 : 900);
+  if (won && !FAST) seedRain(dlg);
+  stars.forEach((on, i) => {
+    if (!on) return;
+    setTimeout(() => {
+      audio.star(i);
+      audio.haptic(18 + i * 10, save.settings.haptics);
+    }, 250 + i * 250 + 300);
+  });
 }
 
 function ending(): void {

@@ -34,6 +34,9 @@ test('partie rapide complète, bilan enregistré, rejouer', async ({ page }) => 
   await expectScreen(page, 'jeu');
   await playOut(page);
   await expectScreen(page, 'resultat');
+  // Fin de partie mise en scène : médaillon de l'adversaire et scores nommés.
+  await expect(page.locator('[data-screen=resultat] .medal')).toBeVisible();
+  await expect(page.locator('[data-screen=resultat] .score-col span')).toHaveText(['Toi', 'Novice']);
   const s = (await savedData(page)) as { quick: Record<string, { wins: number; losses: number; draws: number }>; current: unknown };
   const t = s.quick['1']!;
   expect(t.wins + t.losses + t.draws).toBe(1);

@@ -199,7 +199,7 @@ export function search(state: GameState, prof: AiProfile, seed = 1): SearchResul
 export const LEVELS: readonly { id: number; name: string; blurb: string; profile: AiProfile }[] = [
   { id: 1, name: 'Novice', blurb: 'Découvre les semailles, joue souvent au hasard.', profile: { depth: 1, timeMs: 0, noise: 2.5, blunder: 0.45, hoard: 0.2, pressure: 0.2 } },
   { id: 2, name: 'Apprenti', blurb: 'Saisit les captures faciles, oublie de se protéger.', profile: { depth: 2, timeMs: 0, noise: 1.2, blunder: 0.15, hoard: 0.3, pressure: 0.3 } },
-  { id: 3, name: 'Joueur', blurb: 'Voit deux coups d’avance. Un bon partenaire du soir.', profile: { depth: 4, timeMs: 0, noise: 0.6, blunder: 0.04, hoard: 0.4, pressure: 0.5 } },
+  { id: 3, name: 'Habitué', blurb: 'Voit deux coups d’avance. Un bon partenaire du soir.', profile: { depth: 4, timeMs: 0, noise: 0.6, blunder: 0.04, hoard: 0.4, pressure: 0.5 } },
   { id: 4, name: 'Expert', blurb: 'Calcule les rafles et prépare ses greniers.', profile: { depth: 6, timeMs: 400, noise: 0.25, blunder: 0, hoard: 0.5, pressure: 0.7 } },
   { id: 5, name: 'Maître', blurb: 'Lit la partie loin devant. Peu d’erreurs.', profile: { depth: 9, timeMs: 700, noise: 0.05, blunder: 0, hoard: 0.6, pressure: 0.8 } },
   { id: 6, name: 'Grand Maître', blurb: 'Calcul profond, aucune pitié.', profile: { depth: 20, timeMs: 1200, noise: 0, blunder: 0, hoard: 0.6, pressure: 0.9 } },
