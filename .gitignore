@@ -6,3 +6,8 @@ coverage/
 *.log
 .DS_Store
 tools/out/
+
+# Clés de signature Android : jamais dans le dépôt (secrets GitHub, voir mobile/creer-cle.sh)
+*.keystore
+*.jks
+apk/

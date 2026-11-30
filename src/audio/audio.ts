@@ -20,6 +20,12 @@ export class Audio {
   private musicVol = 0.5;
   private playing = false;
 
+  /** Coupe le son quand l'appli passe derrière (true), le rend au retour (false). */
+  suspend(on: boolean): void {
+    if (!this.ctx) return;
+    void (on ? this.ctx.suspend() : this.ctx.resume()).catch(() => {});
+  }
+
   /** À appeler sur un geste de l'utilisateur (politique d'autoplay des navigateurs). */
   unlock(): void {
     if (this.ctx) {

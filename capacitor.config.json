@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevawale",
+  "appName": "KEVAWALE",
+  "webDir": "dist",
+  "backgroundColor": "#120a06",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#120a06",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}
