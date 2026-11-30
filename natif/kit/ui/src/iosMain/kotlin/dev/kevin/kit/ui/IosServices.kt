@@ -79,9 +79,8 @@ class IosSounds : SoundPlayer {
     private var suspended = false
 
     init {
-        val session = AVAudioSession.sharedInstance()
-        session.setCategory(AVAudioSessionCategoryAmbient, null)
-        session.setActive(true, null)
+        // La session s'active d'elle-même à la première lecture.
+        AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryAmbient, null)
     }
 
     override suspend fun load(sounds: Map<String, ByteArray>) {
