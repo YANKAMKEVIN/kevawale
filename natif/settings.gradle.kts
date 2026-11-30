@@ -1,7 +1,8 @@
 rootProject.name = "kevawale-natif"
 
 // Le dépôt Maven de Google n'est consulté que là où le SDK Android existe.
-val withGoogle = System.getenv("ANDROID_HOME") != null || System.getenv("ANDROID_SDK_ROOT") != null || File(settingsDir, "local.properties").exists()
+val withGoogle =
+    System.getenv("ANDROID_HOME") != null || System.getenv("ANDROID_SDK_ROOT") != null || File(settingsDir, "local.properties").exists()
 
 pluginManagement {
     val google = System.getenv("ANDROID_HOME") != null || System.getenv("ANDROID_SDK_ROOT") != null

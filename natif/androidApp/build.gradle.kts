@@ -14,12 +14,21 @@ val keystore: String? = System.getenv("KEV_KEYSTORE")?.takeIf { file(it).exists(
 
 android {
     namespace = "dev.kevin.kevawale.android"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk =
+        libs.versions.android.compileSdk
+            .get()
+            .toInt()
 
     defaultConfig {
         applicationId = "dev.kevin.kevawale.natif"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
+        targetSdk =
+            libs.versions.android.targetSdk
+                .get()
+                .toInt()
         versionCode = semver[0] * 10000 + semver[1] * 100 + semver[2]
         versionName = webVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -75,4 +84,3 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
-

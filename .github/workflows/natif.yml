@@ -37,7 +37,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: ktlint et detekt
-        run: ./gradlew --no-daemon ktlintCheck detekt
+        run: ./gradlew --no-daemon --continue ktlintCheck detekt
       - name: Tests du domaine (conformité au jeu web) et couverture
         run: ./gradlew --no-daemon :kit:core:jvmTest :core:jvmTest :kit:core:koverVerify :core:koverVerify :kit:core:koverLog :core:koverLog
       - name: Tests de présentation et parcours d'interface (bureau)
