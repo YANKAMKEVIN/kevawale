@@ -154,7 +154,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `le retour ouvre puis ferme la pause, l'abandon termine la partie`() =
+    fun `le retour ouvre puis ferme la pause - l'abandon termine la partie`() =
         withMain {
             val vm = vm(GameLaunch.Quick(2, Player.SOUTH))
             vm.onEvent(GameEvent.BackPressed)
@@ -182,7 +182,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `la campagne montre la lecon et, en suivant les conseils, mene au Maitre suivant`() =
+    fun `la campagne montre la lecon et - en suivant les conseils - mene au Maitre suivant`() =
         withMain {
             var vm = vm(GameLaunch.Campaign("ngo"))
             assertIs<ToastMessage.Lesson>(
@@ -240,7 +240,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `hors mode rapide, l'IA attend la fin de l'animation du joueur`() =
+    fun `hors mode rapide - l'IA attend la fin de l'animation du joueur`() =
         withMain {
             val vm = vm(GameLaunch.Duo, AppConfig())
             vm.onEvent(GameEvent.PitTapped(0))

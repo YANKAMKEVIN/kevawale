@@ -52,7 +52,7 @@ class AwaleTest {
     }
 
     @Test
-    fun `il faut nourrir, sinon famine`() {
+    fun `il faut nourrir - sinon famine`() {
         val s = st(listOf(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0))
         assertEquals(listOf(5), Awale.legalMoves(s))
         val starving = st(listOf(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
@@ -62,7 +62,7 @@ class AwaleTest {
     }
 
     @Test
-    fun `victoire au score, nulle a 24 partout, blocage`() {
+    fun `victoire au score - nulle a 24 partout - blocage`() {
         assertEquals(
             Player.SOUTH,
             Awale

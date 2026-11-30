@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 class BackStackTest {
     @Test
-    fun `empile, depile et ne quitte jamais la racine`() {
+    fun `empile - depile et ne quitte jamais la racine`() {
         val s = BackStack("titre")
         assertFalse(s.pop())
         s.push("campagne")

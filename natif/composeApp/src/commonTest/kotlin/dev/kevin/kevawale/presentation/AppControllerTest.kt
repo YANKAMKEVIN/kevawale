@@ -18,7 +18,7 @@ class AppControllerTest {
     private val controller = AppController(ObserveProgressUseCase(repo), feedbackFor(repo, sounds), sounds)
 
     @Test
-    fun `charge toute la banque de sons, un fichier manquant n'empeche rien`() =
+    fun `charge toute la banque de sons - un fichier manquant n'empeche rien`() =
         runTest {
             controller.loadSounds { path ->
                 if (path.endsWith("${Sounds.VICTORY}.wav")) error("absent") else path.encodeToByteArray()

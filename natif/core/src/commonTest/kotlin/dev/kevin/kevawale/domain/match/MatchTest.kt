@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 class MatchTest {
     @Test
-    fun `retour arriere jusqu'au dernier coup humain, compte comme une aide`() {
+    fun `retour arriere jusqu'au dernier coup humain - compte comme une aide`() {
         var m = Match.start(MatchMode.QUICK, Player.SOUTH)
         assertFalse(m.canUndo())
         m = m.apply(2).apply(8).apply(3)
@@ -23,7 +23,7 @@ class MatchTest {
     }
 
     @Test
-    fun `en duo, on annule un seul coup`() {
+    fun `en duo - on annule un seul coup`() {
         val m = Match.start(MatchMode.DUO, Player.SOUTH).apply(1).apply(7)
         assertTrue(m.isHumanTurn())
         assertEquals(listOf(1), m.undo()!!.moves)

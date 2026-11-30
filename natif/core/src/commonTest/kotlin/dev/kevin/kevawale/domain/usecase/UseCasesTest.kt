@@ -59,7 +59,7 @@ class UseCasesTest {
     }
 
     @Test
-    fun `reglages, fin vue et remise a zero`() {
+    fun `reglages - fin vue et remise a zero`() {
         UpdateSettingsUseCase(repo).invoke { it.copy(speed = AnimSpeed.BRISK, haptics = false) }
         assertEquals(AnimSpeed.BRISK, ObserveProgressUseCase(repo)().value.settings.speed)
         MarkEndingSeenUseCase(repo)()

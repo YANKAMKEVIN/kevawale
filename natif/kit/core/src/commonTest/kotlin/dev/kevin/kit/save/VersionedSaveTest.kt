@@ -46,7 +46,7 @@ class VersionedSaveTest {
     }
 
     @Test
-    fun `ecrit puis relit, la version precedente devient la copie de secours`() {
+    fun `ecrit puis relit - la version precedente devient la copie de secours`() {
         assertTrue(save.write(Toy(3, 5)))
         assertTrue(save.write(Toy(3, 7)))
         assertEquals(Loaded(Toy(3, 7), SaveSource.MAIN), save.load())
