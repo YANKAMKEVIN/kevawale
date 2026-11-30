@@ -52,6 +52,8 @@ class AppJourneyTest {
         timeout: Long = TIMEOUT,
     ) = waitUntil(timeoutMillis = timeout) { onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty() }
 
+    private fun ComposeUiTest.playable(pit: Int) = SemanticsActions.OnClick in onNodeWithTag("case-$pit").fetchSemanticsNode().config
+
     private fun ComposeUiTest.exists(tag: String) = onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
 
     /** Joue au doigt la première case jouable ; vrai si un coup a été joué. */
@@ -71,7 +73,7 @@ class AppJourneyTest {
         while (!exists("resultat") && moves < MAX_MOVES) {
             waitUntil(timeoutMillis = TIMEOUT) {
                 exists("resultat") ||
-                    (rows).any { SemanticsActions.OnClick in onNodeWithTag("case-$it").fetchSemanticsNode().config }
+                    rows.any { playable(it) }
             }
             if (playOne(rows)) moves++
             waitForIdle()
@@ -102,7 +104,7 @@ class AppJourneyTest {
 
             // Quelques coups, puis on quitte : la partie est gardée.
             repeat(3) {
-                waitUntil(timeoutMillis = TIMEOUT) { (0..5).any { SemanticsActions.OnClick in onNodeWithTag("case-$it").fetchSemanticsNode().config } }
+                waitUntil(timeoutMillis = TIMEOUT) { (0..5).any { playable(it) } }
                 playOne(0..5)
                 waitForIdle()
             }
