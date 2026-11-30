@@ -1,5 +1,8 @@
 package dev.kevin.kevawale
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -8,6 +11,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.kevin.kevawale.di.appModules
 import dev.kevin.kevawale.domain.repository.ProgressRepository
 import dev.kevin.kevawale.presentation.AppConfig
@@ -84,7 +91,7 @@ class AppJourneyTest {
     @Test
     fun `du titre a la fin d'une partie rapide, puis reprise d'une partie en cours`() =
         runComposeUiTest {
-            setContent { App() }
+            setContent { TestHost { App() } }
             waitTag("ecran-titre")
             onNodeWithTag("regles").performClick()
             waitTag("ecran-regles")
@@ -141,7 +148,7 @@ class AppJourneyTest {
     @Test
     fun `une partie a deux se joue des deux cotes du plateau`() =
         runComposeUiTest {
-            setContent { App() }
+            setContent { TestHost { App() } }
             waitTag("ecran-titre")
             onNodeWithTag("duo").performClick()
             waitTag("ecran-partie")
@@ -159,4 +166,20 @@ class AppJourneyTest {
         const val TIMEOUT = 20_000L
         const val MAX_MOVES = 300
     }
+}
+
+/** Cycle de vie « au premier plan » : la fenêtre de bureau le fournit, pas l'hôte de test. */
+private class ResumedOwner : LifecycleOwner {
+    private val registry = LifecycleRegistry.createUnsafe(this)
+    override val lifecycle: Lifecycle get() = registry
+
+    init {
+        registry.currentState = Lifecycle.State.RESUMED
+    }
+}
+
+@Composable
+private fun TestHost(content: @Composable () -> Unit) {
+    val owner = remember { ResumedOwner() }
+    CompositionLocalProvider(LocalLifecycleOwner provides owner, content = content)
 }

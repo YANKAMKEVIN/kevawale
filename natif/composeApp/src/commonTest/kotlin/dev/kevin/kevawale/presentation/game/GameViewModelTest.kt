@@ -73,8 +73,9 @@ class GameViewModelTest {
             while (vm.state.value.result == null && guard++ < 400) vm.playFirstLegal()
             val r = assertNotNull(vm.state.value.result)
             assertTrue(r.kind == ResultKind.DUO_WIN || r.kind == ResultKind.DRAW)
-            assertEquals(48, r.scores.sum())
-            assertEquals(1, repo.progress.value.duo)
+            // Victoire aux points (25+) : des graines peuvent rester sur le plateau.
+            assertTrue(r.scores.sum() in 25..48)
+            assertEquals(1L, repo.progress.value.duo)
             assertNull(repo.progress.value.current)
             vm.onEvent(GameEvent.HomeClicked)
             assertEquals(Route.Title, nav.current)
