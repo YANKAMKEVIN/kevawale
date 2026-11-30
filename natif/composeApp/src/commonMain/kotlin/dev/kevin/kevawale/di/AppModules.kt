@@ -1,0 +1,85 @@
+package dev.kevin.kevawale.di
+
+import dev.kevin.kevawale.data.repository.ProgressRepositoryImpl
+import dev.kevin.kevawale.domain.repository.ProgressRepository
+import dev.kevin.kevawale.domain.usecase.ChooseAiMoveUseCase
+import dev.kevin.kevawale.domain.usecase.GetHintUseCase
+import dev.kevin.kevawale.domain.usecase.MarkEndingSeenUseCase
+import dev.kevin.kevawale.domain.usecase.ObserveProgressUseCase
+import dev.kevin.kevawale.domain.usecase.RecordMatchResultUseCase
+import dev.kevin.kevawale.domain.usecase.ResetProgressUseCase
+import dev.kevin.kevawale.domain.usecase.ResumeMatchUseCase
+import dev.kevin.kevawale.domain.usecase.SaveCurrentMatchUseCase
+import dev.kevin.kevawale.domain.usecase.UpdateSettingsUseCase
+import dev.kevin.kevawale.presentation.AppConfig
+import dev.kevin.kevawale.presentation.AppController
+import dev.kevin.kevawale.presentation.campaign.CampaignViewModel
+import dev.kevin.kevawale.presentation.campaign.MasterIntroViewModel
+import dev.kevin.kevawale.presentation.ending.EndingViewModel
+import dev.kevin.kevawale.presentation.feedback.GameFeedback
+import dev.kevin.kevawale.presentation.game.GameDeps
+import dev.kevin.kevawale.presentation.game.GameViewModel
+import dev.kevin.kevawale.presentation.navigation.AppNavigator
+import dev.kevin.kevawale.presentation.navigation.GameLaunch
+import dev.kevin.kevawale.presentation.quick.QuickSetupViewModel
+import dev.kevin.kevawale.presentation.settings.SettingsViewModel
+import dev.kevin.kevawale.presentation.title.TitleViewModel
+import dev.kevin.kit.ui.PlatformServices
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+/** Services du système fournis par la plateforme (stockage, vibrations, sons) et réglages de lancement. */
+fun platformModule(
+    services: PlatformServices,
+    config: AppConfig,
+): Module =
+    module {
+        single { services }
+        single { services.store }
+        single { services.haptics }
+        single { services.sounds }
+        single { config }
+    }
+
+val dataModule: Module =
+    module {
+        single<ProgressRepository> { ProgressRepositoryImpl(get()) }
+    }
+
+val domainModule: Module =
+    module {
+        factory { ObserveProgressUseCase(get()) }
+        factory { SaveCurrentMatchUseCase(get()) }
+        factory { ResumeMatchUseCase(get()) }
+        factory { RecordMatchResultUseCase(get()) }
+        factory { UpdateSettingsUseCase(get()) }
+        factory { MarkEndingSeenUseCase(get()) }
+        factory { ResetProgressUseCase(get()) }
+        factory { ChooseAiMoveUseCase() }
+        factory { GetHintUseCase() }
+    }
+
+val presentationModule: Module =
+    module {
+        single { AppNavigator() }
+        single {
+            val progress = get<ObserveProgressUseCase>()
+            GameFeedback(get(), get()) { progress().value.settings }
+        }
+        single { AppController(get(), get(), get()) }
+        factory { GameDeps(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { TitleViewModel(get(), get(), get()) }
+        viewModel { CampaignViewModel(get(), get()) }
+        viewModel { (id: String) -> MasterIntroViewModel(id, get(), get()) }
+        viewModel { QuickSetupViewModel(get(), get()) }
+        viewModel { SettingsViewModel(get(), get(), get(), get()) }
+        viewModel { EndingViewModel(get(), get(), get()) }
+        viewModel { (launch: GameLaunch) -> GameViewModel(launch, get()) }
+    }
+
+/** Tous les modules de l'appli. */
+fun appModules(
+    services: PlatformServices,
+    config: AppConfig,
+): List<Module> = listOf(platformModule(services, config), dataModule, domainModule, presentationModule)

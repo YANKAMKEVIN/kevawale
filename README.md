@@ -61,6 +61,11 @@ open ios/App/App.xcodeproj
 
 **Ce qu'il reste à faire de ton côté (Kevin)** : sans compte Apple Developer (99 $ par an), l'appli n'est pas signée ; elle tourne sur le simulateur mais ne s'installe ni sur un vrai iPhone, ni sur TestFlight, ni sur l'App Store. Avec le compte, il faudra créer l'identifiant `dev.kevin.kevawale` dans App Store Connect et ajouter aux secrets du dépôt le certificat de distribution et une clé d'API App Store Connect ; la CI pourra alors publier sur TestFlight.
 
+## Version native (Kotlin Multiplatform)
+
+Le dossier [`natif/`](natif/README.md) contient KevAwalé en Kotlin + Compose Multiplatform (Android et iOS),
+conforme au jeu web, avec son propre APK : `kevawale-natif.apk` (page Releases, étiquette `natif-v…`).
+
 ## Illustrations
 
 Les illustrations peintes (titre, huit Maîtres, texture d'ébène) sont produites à partir des prompts de `art/prompts`, puis optimisées par `npm run assets <dossier>`. Le jeu reste complet sans elles (replis élégants).
