@@ -38,6 +38,7 @@ import dev.kevin.kevawale.ui.components.ButtonStyle
 import dev.kevin.kevawale.ui.components.KevIcons
 import dev.kevin.kevawale.ui.components.MenuScaffold
 import dev.kevin.kevawale.ui.components.Portrait
+import dev.kevin.kevawale.ui.components.ReplaceGameDialog
 import dev.kevin.kevawale.ui.text.goalText
 import dev.kevin.kevawale.ui.theme.Dimens
 import dev.kevin.kevawale.ui.theme.KevAwaleTheme
@@ -106,6 +107,12 @@ fun MasterIntroScreenContent(
             if (state.youStart) stringResource(Res.string.intro_you_start) else stringResource(Res.string.intro_master_starts, state.name),
             style = KevTheme.type.caption,
         )
+        if (state.isReplaceConfirmVisible) {
+            ReplaceGameDialog(
+                onConfirm = { onEvent(MasterIntroEvent.ReplaceConfirmed) },
+                onDismiss = { onEvent(MasterIntroEvent.ReplaceDismissed) },
+            )
+        }
     }
 }
 

@@ -39,6 +39,7 @@ import dev.kevin.kevawale.ui.components.AppButton
 import dev.kevin.kevawale.ui.components.ButtonStyle
 import dev.kevin.kevawale.ui.components.GameCard
 import dev.kevin.kevawale.ui.components.MenuScaffold
+import dev.kevin.kevawale.ui.components.ReplaceGameDialog
 import dev.kevin.kevawale.ui.components.Segmented
 import dev.kevin.kevawale.ui.theme.Dimens
 import dev.kevin.kevawale.ui.theme.KevAwaleTheme
@@ -94,6 +95,12 @@ fun QuickSetupScreenContent(
             Modifier.widthIn(max = Dimens.menuMaxWidth).fillMaxWidth().testTag("jouer"),
             ButtonStyle.PRIMARY,
         )
+        if (state.isReplaceConfirmVisible) {
+            ReplaceGameDialog(
+                onConfirm = { onEvent(QuickSetupEvent.ReplaceConfirmed) },
+                onDismiss = { onEvent(QuickSetupEvent.ReplaceDismissed) },
+            )
+        }
     }
 }
 

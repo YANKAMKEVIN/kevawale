@@ -48,6 +48,7 @@ import dev.kevin.kevawale.ui.components.ButtonStyle
 import dev.kevin.kevawale.ui.components.FloatingSeeds
 import dev.kevin.kevawale.ui.components.Ornament
 import dev.kevin.kevawale.ui.components.PaintedBackdrop
+import dev.kevin.kevawale.ui.components.ReplaceGameDialog
 import dev.kevin.kevawale.ui.components.ScreenBackground
 import dev.kevin.kevawale.ui.theme.Dimens
 import dev.kevin.kevawale.ui.theme.KevAwaleTheme
@@ -74,7 +75,9 @@ fun TitleScreenContent(
         PaintedBackdrop()
         FloatingSeeds(Modifier.fillMaxSize())
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
-            val top = maxHeight * TOP_SPACE
+            // Avec une partie en cours, le menu compte un bouton de plus : on remonte le titre
+            // pour que tout, pied de page compris, tienne sans défiler.
+            val top = maxHeight * if (state.canResume) TOP_SPACE_RESUME else TOP_SPACE
             Column(
                 modifier =
                     Modifier
@@ -101,6 +104,12 @@ fun TitleScreenContent(
                 Spacer(Modifier.height(Spacing.l))
                 Text(stringResource(Res.string.title_footnote, state.version), style = KevTheme.type.caption)
             }
+        }
+        if (state.isReplaceConfirmVisible) {
+            ReplaceGameDialog(
+                onConfirm = { onEvent(TitleEvent.ReplaceConfirmed) },
+                onDismiss = { onEvent(TitleEvent.ReplaceDismissed) },
+            )
         }
     }
 }
@@ -147,6 +156,7 @@ private fun Menu(
 
 private const val RISE_MS = 900
 private const val TOP_SPACE = 0.28f
+private const val TOP_SPACE_RESUME = 0.12f
 private const val RISE_PX = 60f
 
 @Preview

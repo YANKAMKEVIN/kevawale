@@ -42,10 +42,16 @@ data class MasterIntroUiState(
     val goals: List<StarGoal>,
     val stars: List<Boolean>,
     val youStart: Boolean,
+    /** Une nouvelle partie effacerait celle en cours : on demande confirmation. */
+    val isReplaceConfirmVisible: Boolean = false,
 )
 
 sealed interface MasterIntroEvent {
     data object ChallengeClicked : MasterIntroEvent
 
     data object BackClicked : MasterIntroEvent
+
+    data object ReplaceConfirmed : MasterIntroEvent
+
+    data object ReplaceDismissed : MasterIntroEvent
 }

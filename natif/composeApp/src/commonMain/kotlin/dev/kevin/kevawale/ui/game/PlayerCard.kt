@@ -50,6 +50,7 @@ fun PlayerCard(
     player: PlayerUiState,
     side: Int,
     modifier: Modifier = Modifier,
+    boardPortrait: Boolean = false,
 ) {
     val name = playerName(player.label)
     val accent = Color(player.accent.toInt())
@@ -80,7 +81,7 @@ fun PlayerCard(
                     PlayerStatus.THINKING -> Thinking()
                     PlayerStatus.WAITING ->
                         Text(
-                            playerSubtitle(player.label),
+                            playerSubtitle(player.label, boardPortrait),
                             style = KevTheme.type.bodySmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

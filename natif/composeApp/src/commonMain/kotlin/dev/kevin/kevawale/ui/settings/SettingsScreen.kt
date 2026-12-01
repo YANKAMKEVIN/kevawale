@@ -17,8 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kevin.kevawale.domain.model.AnimSpeed
 import dev.kevin.kevawale.presentation.settings.SettingsEvent
@@ -27,12 +29,15 @@ import dev.kevin.kevawale.presentation.settings.SettingsViewModel
 import dev.kevin.kevawale.resources.Res
 import dev.kevin.kevawale.resources.settings_haptics
 import dev.kevin.kevawale.resources.settings_music
+import dev.kevin.kevawale.resources.settings_off
+import dev.kevin.kevawale.resources.settings_on
 import dev.kevin.kevawale.resources.settings_preview
 import dev.kevin.kevawale.resources.settings_reset
 import dev.kevin.kevawale.resources.settings_reset_confirm
 import dev.kevin.kevawale.resources.settings_sfx
 import dev.kevin.kevawale.resources.settings_speed
 import dev.kevin.kevawale.resources.settings_title
+import dev.kevin.kevawale.resources.settings_volume_value
 import dev.kevin.kevawale.resources.speed_brisk
 import dev.kevin.kevawale.resources.speed_calm
 import dev.kevin.kevawale.resources.speed_normal
@@ -49,6 +54,7 @@ import dev.kevin.kevawale.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
@@ -99,8 +105,9 @@ private fun Volume(
     tag: String,
     onChange: (Float) -> Unit,
 ) {
+    val percent = stringResource(Res.string.settings_volume_value, (value * PERCENT).roundToInt())
     Column(Modifier.fillMaxWidth()) {
-        Text(label, style = KevTheme.type.body)
+        Text(label, style = KevTheme.type.body, modifier = Modifier.clearAndSetSemantics {})
         Slider(
             value = value,
             onValueChange = onChange,
@@ -114,7 +121,11 @@ private fun Volume(
                     activeTickColor = KevColors.Transparent,
                     inactiveTickColor = KevColors.Transparent,
                 ),
-            modifier = Modifier.testTag("curseur-$tag").semantics { contentDescription = label },
+            modifier =
+                Modifier.testTag("curseur-$tag").semantics {
+                    contentDescription = label
+                    stateDescription = percent
+                },
         )
     }
 }
@@ -127,6 +138,7 @@ private fun Toggle(
     onToggle: () -> Unit,
 ) {
     val feedback = LocalUiFeedback.current
+    val state = stringResource(if (checked) Res.string.settings_on else Res.string.settings_off)
     Row(
         modifier =
             Modifier
@@ -134,12 +146,14 @@ private fun Toggle(
                 .toggleable(checked, role = Role.Switch) {
                     feedback()
                     onToggle()
-                }.testTag("interrupteur-$tag"),
+                }.semantics { stateDescription = state }
+                .testTag("interrupteur-$tag"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         Text(label, style = KevTheme.type.body, modifier = Modifier.weight(1f))
         Switch(
+            modifier = Modifier.clearAndSetSemantics {},
             checked = checked,
             onCheckedChange = null,
             colors =
@@ -155,6 +169,7 @@ private fun Toggle(
 }
 
 private const val STEPS = 19
+private const val PERCENT = 100
 
 @Preview
 @Composable

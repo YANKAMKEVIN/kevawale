@@ -139,6 +139,48 @@ class MenuViewModelsTest {
         }
 
     @Test
+    fun `une nouvelle partie demande confirmation quand une partie est en cours`() =
+        withMain {
+            val repo = FakeProgressRepository(Progress(current = saved))
+            val observe = ObserveProgressUseCase(repo)
+
+            // Titre : le duo attend la confirmation ; « garder ma partie » ne lance rien.
+            val nav = AppNavigator()
+            val title = TitleViewModel(observe, nav, AppConfig())
+            title.onEvent(TitleEvent.DuoClicked)
+            assertEquals(Route.Title, nav.current)
+            assertTrue(title.state.value.isReplaceConfirmVisible)
+            title.onEvent(TitleEvent.ReplaceDismissed)
+            assertFalse(title.state.value.isReplaceConfirmVisible)
+            assertEquals(Route.Title, nav.current)
+            title.onEvent(TitleEvent.DuoClicked)
+            title.onEvent(TitleEvent.ReplaceConfirmed)
+            assertEquals(Route.Game(GameLaunch.Duo), nav.current)
+            assertFalse(title.state.value.isReplaceConfirmVisible)
+
+            // Partie rapide.
+            val quickNav = AppNavigator().apply { open(Route.Quick) }
+            val quick = QuickSetupViewModel(observe, quickNav, Random(1))
+            quick.onEvent(QuickSetupEvent.PlayClicked)
+            assertEquals(Route.Quick, quickNav.current)
+            assertTrue(quick.state.value.isReplaceConfirmVisible)
+            quick.onEvent(QuickSetupEvent.ReplaceConfirmed)
+            assertEquals(Route.Game(GameLaunch.Quick(3, Player.SOUTH)), quickNav.current)
+
+            // Fiche du Maître.
+            val masterNav = AppNavigator().apply { open(Route.MasterIntro("ngo")) }
+            val master = MasterIntroViewModel("ngo", observe, masterNav)
+            master.onEvent(MasterIntroEvent.ChallengeClicked)
+            assertEquals(Route.MasterIntro("ngo"), masterNav.current)
+            assertTrue(master.state.value.isReplaceConfirmVisible)
+            master.onEvent(MasterIntroEvent.ReplaceDismissed)
+            assertFalse(master.state.value.isReplaceConfirmVisible)
+            master.onEvent(MasterIntroEvent.ChallengeClicked)
+            master.onEvent(MasterIntroEvent.ReplaceConfirmed)
+            assertEquals(Route.Game(GameLaunch.Campaign("ngo")), masterNav.current)
+        }
+
+    @Test
     fun `les reglages s'enregistrent et l'effacement demande confirmation`() =
         withMain {
             val repo = FakeProgressRepository(Progress(duo = 4))

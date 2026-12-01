@@ -129,6 +129,13 @@ class AppJourneyTest {
                 )
             assertTrue(saved.moves.size >= 6)
 
+            // Une nouvelle partie demande confirmation avant d'effacer celle en cours.
+            onNodeWithTag("duo").performClick()
+            waitTag("confirmer-nouvelle-partie")
+            onNodeWithTag("garder-partie").performClick()
+            waitUntil(timeoutMillis = TIMEOUT) { !exists("confirmer-nouvelle-partie") }
+            assertTrue(exists("ecran-titre"))
+
             // Reprise, puis partie jouée jusqu'au bout.
             onNodeWithTag("reprendre").performClick()
             waitTag("ecran-partie")
