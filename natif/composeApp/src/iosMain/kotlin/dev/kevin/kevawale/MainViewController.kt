@@ -41,8 +41,14 @@ private fun startGame() {
             aiCap = cap,
             version = version,
             skipIntro = "-sansintro" in args,
-            utcOffsetSeconds = { NSCalendar.currentCalendar.timeZone.secondsFromGMTForDate(NSDate()).toInt() },
+            utcOffsetSeconds = ::utcOffsetSeconds,
         )
     val services = PlatformServices(IosStore(), IosHaptics(), IosSounds(), edgeSwipeBack = true)
     startKoin { modules(appModules(services, config)) }
+}
+
+/** Décalage du fuseau du téléphone, pour savoir quel jour on est (coup du jour). */
+private fun utcOffsetSeconds(): Int {
+    val zone = NSCalendar.currentCalendar.timeZone
+    return zone.secondsFromGMTForDate(NSDate()).toInt()
 }
