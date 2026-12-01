@@ -40,7 +40,7 @@ private fun startGame() {
             aiCap = cap,
             version = version,
             skipIntro = "-sansintro" in args,
-            utcOffsetSeconds = { NSTimeZone.localTimeZone.secondsFromGMT.toInt() },
+            utcOffsetSeconds = { NSTimeZone.systemTimeZone.secondsFromGMT.toInt() },
         )
     val services = PlatformServices(IosStore(), IosHaptics(), IosSounds(), edgeSwipeBack = true)
     startKoin { modules(appModules(services, config)) }
