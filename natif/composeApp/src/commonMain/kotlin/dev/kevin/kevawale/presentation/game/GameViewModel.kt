@@ -281,8 +281,9 @@ class GameViewModel(
     }
 
     private fun humanMove(pit: Int) {
-        if (busy || !match.isHumanTurn() || !match.canPlay(pit) || _state.value.isPaused) return
-        if (pit !in _state.value.board.legal) return explainBlocked(pit)
+        if (_state.value.isPaused) return
+        // Un coup qu'on ne peut pas jouer n'est jamais ignoré en silence : le jeu dit pourquoi.
+        if (busy || !match.isHumanTurn() || !match.canPlay(pit) || pit !in _state.value.board.legal) return explainBlocked(pit)
         if (coaching) {
             learned = Coach.learned(tip, learned)
             deps.extras.markTutorialSeen()
