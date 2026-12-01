@@ -1,9 +1,17 @@
 package dev.kevin.kevawale.presentation
 
+import dev.kevin.kevawale.domain.engagement.DayClock
+import dev.kevin.kevawale.domain.model.Engagement
 import dev.kevin.kevawale.domain.model.Progress
+import dev.kevin.kevawale.domain.repository.EngagementRepository
 import dev.kevin.kevawale.domain.repository.ProgressRepository
+import dev.kevin.kevawale.domain.usecase.GetDailyStatusUseCase
+import dev.kevin.kevawale.domain.usecase.ObserveEngagementUseCase
 import dev.kevin.kevawale.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevawale.presentation.feedback.GameFeedback
+import dev.kevin.kevawale.presentation.navigation.AppNavigator
+import dev.kevin.kevawale.presentation.title.TitleDeps
+import dev.kevin.kevawale.presentation.title.TitleViewModel
 import dev.kevin.kit.ui.Haptics
 import dev.kevin.kit.ui.SoundPlayer
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +41,42 @@ class FakeProgressRepository(
         state.value = Progress()
     }
 }
+
+class FakeEngagementRepository(
+    initial: Engagement = Engagement(),
+) : EngagementRepository {
+    private val state = MutableStateFlow(initial)
+    var resets = 0
+
+    override val engagement: StateFlow<Engagement> = state
+
+    override fun update(transform: (Engagement) -> Engagement): Boolean {
+        state.update(transform)
+        return true
+    }
+
+    override fun reset() {
+        resets++
+        state.value = Engagement()
+    }
+}
+
+/** Jour fixe des tests : le coup du jour n° 13. */
+const val TEST_DAY = 20_800L
+
+val testClock = DayClock { TEST_DAY }
+
+fun titleViewModel(
+    repo: ProgressRepository,
+    nav: AppNavigator,
+    config: AppConfig = AppConfig(),
+    engagement: EngagementRepository = FakeEngagementRepository(),
+): TitleViewModel =
+    TitleViewModel(
+        TitleDeps(ObserveProgressUseCase(repo), ObserveEngagementUseCase(engagement), GetDailyStatusUseCase(testClock)),
+        nav,
+        config,
+    )
 
 class RecordingSounds : SoundPlayer {
     val played = mutableListOf<String>()

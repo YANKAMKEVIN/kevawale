@@ -57,6 +57,16 @@ object Campaign {
         return Masters.ALL.filter { isUnlocked(it.index, b) }
     }
 
+    /** Le prochain défi à proposer : le premier Maître ouvert pas encore battu, sinon le premier où il reste une étoile. */
+    fun nextChallenge(p: Progress): Master? {
+        val open = unlockedMasters(p)
+        val beaten = beaten(p)
+        return open.firstOrNull { it.id !in beaten } ?: open.firstOrNull { m -> p.campaign[m.id]?.stars?.all { it } != true }
+    }
+
+    /** Vrai tant que le joueur n'a encore rien joué : on lui propose d'abord la première partie guidée. */
+    fun isNewcomer(p: Progress): Boolean = !p.tutorialSeen && p.current == null && p.campaign.isEmpty() && p.quick.isEmpty() && p.duo == 0L
+
     fun complete(p: Progress): Boolean {
         val b = beaten(p)
         return Masters.ALL.all { it.id in b }

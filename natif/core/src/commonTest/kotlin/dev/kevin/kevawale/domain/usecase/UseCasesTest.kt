@@ -1,5 +1,6 @@
 package dev.kevin.kevawale.domain.usecase
 
+import dev.kevin.kevawale.FakeEngagementRepository
 import dev.kevin.kevawale.FakeProgressRepository
 import dev.kevin.kevawale.domain.ai.AiLevels
 import dev.kevin.kevawale.domain.match.Match
@@ -64,7 +65,7 @@ class UseCasesTest {
         assertEquals(AnimSpeed.BRISK, ObserveProgressUseCase(repo)().value.settings.speed)
         MarkEndingSeenUseCase(repo)()
         assertTrue(repo.progress.value.endingSeen)
-        ResetProgressUseCase(repo)()
+        ResetProgressUseCase(repo, FakeEngagementRepository())()
         assertEquals(AnimSpeed.NORMAL, repo.progress.value.settings.speed)
     }
 

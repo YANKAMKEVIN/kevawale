@@ -5,8 +5,13 @@ import dev.kevin.kevawale.domain.model.GameState
 import dev.kevin.kevawale.domain.model.MatchMode
 import dev.kevin.kevawale.domain.model.MovePreview
 import dev.kevin.kevawale.domain.model.MoveResult
+import dev.kevin.kevawale.domain.model.NextReward
 import dev.kevin.kevawale.domain.model.Player
+import dev.kevin.kevawale.domain.model.Rank
 import dev.kevin.kevawale.domain.model.StarGoal
+import dev.kevin.kevawale.domain.result.DefeatNote
+import dev.kevin.kevawale.domain.result.Feat
+import dev.kevin.kevawale.domain.result.VictoryTitle
 import dev.kevin.kevawale.presentation.board.SeedEvent
 import dev.kevin.kevawale.presentation.board.Timing
 
@@ -52,6 +57,8 @@ data class BoardUiState(
     val hint: Int? = null,
     val lastFrom: Int? = null,
     val lastLanding: Int? = null,
+    /** Leçon de la première partie : seule cette case reste éclairée, les autres sont éteintes. */
+    val spotlight: Int? = null,
 )
 
 /** Un coup à animer ; l'écran répond par [GameEvent.AnimationFinished] avec le même identifiant. */
@@ -76,6 +83,15 @@ sealed interface ToastMessage {
     data object Stalled : ToastMessage
 
     data object MustFeed : ToastMessage
+
+    /** Toucher sans effet expliqué : case adverse, case vide, tour de l'adversaire, case hors leçon. */
+    data object NotYourPit : ToastMessage
+
+    data object EmptyPit : ToastMessage
+
+    data object NotYourTurn : ToastMessage
+
+    data object FollowCoach : ToastMessage
 
     data class Lesson(
         val text: String,
@@ -116,6 +132,41 @@ data class ResultUiState(
     val nextIsEnding: Boolean,
     /** Pluie de graines d'or. */
     val celebrate: Boolean,
+    /** Victoire contre l'ordinateur : titre variable et exploit nommé. */
+    val praise: PraiseUiState? = null,
+    /** Défaite : ce qui a manqué, en une phrase. */
+    val defeat: DefeatNote? = null,
+    /** Prochaine récompense, visible au moment de la victoire. */
+    val reward: NextReward? = null,
+    /** Rang que cette victoire vient de faire gagner. */
+    val promotedTo: Rank? = null,
+)
+
+data class PraiseUiState(
+    val title: VictoryTitle,
+    val feat: Feat,
+)
+
+/** Ce que dit le bandeau de la première partie. */
+enum class CoachLine {
+    SOW,
+    CAPTURE,
+    GOAL,
+
+    /** L'adversaire joue : on regarde. */
+    WATCH,
+
+    /** Leçons finies : le bandeau suit le grenier du joueur vers les 25 graines. */
+    PROGRESS,
+}
+
+/** Bandeau de la première partie : ce qu'il faut faire maintenant, et la case éclairée s'il y en a une. */
+data class CoachUiState(
+    val line: CoachLine,
+    val pit: Int? = null,
+    val gain: Int = 0,
+    /** Graines déjà au grenier du joueur (ligne PROGRESS). */
+    val score: Int = 0,
 )
 
 data class GameUiState(
@@ -132,10 +183,16 @@ data class GameUiState(
     val result: ResultUiState? = null,
     /** Mode rapide (parcours automatisés) : animations instantanées. */
     val fast: Boolean = false,
+    val coach: CoachUiState? = null,
 )
 
 sealed interface GameEvent {
     data class PitTapped(
+        val pit: Int,
+    ) : GameEvent
+
+    /** Toucher sur une case qu'on ne peut pas jouer : le jeu dit pourquoi. */
+    data class BlockedPitTapped(
         val pit: Int,
     ) : GameEvent
 

@@ -27,6 +27,7 @@ import dev.kevin.kevawale.presentation.navigation.Entry
 import dev.kevin.kevawale.presentation.navigation.Route
 import dev.kevin.kevawale.ui.campaign.CampaignScreen
 import dev.kevin.kevawale.ui.campaign.MasterIntroScreen
+import dev.kevin.kevawale.ui.daily.DailyScreen
 import dev.kevin.kevawale.ui.ending.EndingScreen
 import dev.kevin.kevawale.ui.game.GameScreen
 import dev.kevin.kevawale.ui.quick.QuickSetupScreen
@@ -101,6 +102,7 @@ private fun Screen(
         Route.Settings -> SettingsScreen()
         is Route.Game -> GameScreen(r.launch)
         Route.Ending -> EndingScreen()
+        Route.Daily -> DailyScreen()
     }
 }
 

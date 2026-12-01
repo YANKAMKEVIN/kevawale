@@ -1,6 +1,7 @@
 package dev.kevin.kevawale.presentation.feedback
 
 import dev.kevin.kevawale.domain.model.GameSettings
+import dev.kevin.kevawale.presentation.board.SeedEvent
 import dev.kevin.kit.ui.Haptics
 import dev.kevin.kit.ui.SoundPlayer
 import kotlin.math.roundToInt
@@ -48,6 +49,16 @@ class GameFeedback(
         val ratio = index.toFloat() / maxOf(1, total - 1)
         sounds.play(Sounds.drop((ratio * (Sounds.DROP_VARIANTS - 1)).roundToInt().coerceIn(0, Sounds.DROP_VARIANTS - 1)), sfx)
         if (hapticsOn) haptics.tick()
+    }
+
+    /** Un moment de l'animation du plateau : graine posée, capture, graines rangées au grenier. */
+    fun board(e: SeedEvent) {
+        when (e) {
+            is SeedEvent.Drop -> drop(e.index, e.total)
+            is SeedEvent.Captured -> capture(e.chain, e.seeds)
+            is SeedEvent.Stored, SeedEvent.Sweep -> store()
+            SeedEvent.GrandSlam -> Unit
+        }
     }
 
     fun pick() {

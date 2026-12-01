@@ -6,16 +6,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.kevin.kevawale.di.appModules
+import dev.kevin.kevawale.domain.engagement.DailyPuzzles
+import dev.kevin.kevawale.domain.engagement.DayClock
 import dev.kevin.kevawale.domain.repository.ProgressRepository
 import dev.kevin.kevawale.presentation.AppConfig
 import dev.kevin.kit.save.MemoryStore
@@ -25,29 +30,37 @@ import dev.kevin.kit.ui.PlatformServices
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.koin.dsl.module
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /**
  * Parcours de l'interface complète (bureau) : menus, Route des Maîtres, partie jouée au doigt
- * jusqu'au résultat, pause, retour au titre et reprise. Mode rapide, IA plafonnée.
+ * jusqu'au résultat, pause, retour au titre et reprise ; premier lancement, coup du jour et mise en
+ * page de l'accueil. Mode rapide, IA plafonnée.
  */
 @OptIn(ExperimentalTestApi::class)
 class AppJourneyTest {
     @BeforeTest
-    fun start() {
+    fun start() = startApp(skipIntro = true)
+
+    /** Lance le jeu sur une sauvegarde vierge, à une date fixe (le coup du jour est donc connu). */
+    private fun startApp(skipIntro: Boolean) {
         stopKoin()
         startKoin {
             modules(
                 appModules(
                     PlatformServices(MemoryStore(), NoHaptics, NoSounds, edgeSwipeBack = false),
-                    AppConfig(fast = true, aiCap = 1, version = "test"),
-                ),
+                    AppConfig(fast = true, aiCap = 1, version = "test", skipIntro = skipIntro),
+                ) + module { single<DayClock> { DayClock { DAY } } },
             )
         }
     }
@@ -170,7 +183,106 @@ class AppJourneyTest {
             )
         }
 
+    @Test
+    fun `premier lancement - on joue tout de suite et les regles s'apprennent en jouant`() {
+        startApp(skipIntro = false)
+        runComposeUiTest(testTimeout = TEST_TIMEOUT) {
+            val launched = TimeSource.Monotonic.markNow()
+            setContent { TestHost { App() } }
+            // Aucun écran avant de jouer : ni titre, ni menu, ni profil.
+            waitTag("ecran-partie")
+            waitTag("coach-sow")
+            val lit = (0..5).single { playable(it) }
+
+            // Une autre case : le toucher n'est pas perdu, le jeu renvoie vers la case éclairée.
+            onNodeWithTag("case-${(lit + 1) % 6}").performClick()
+            waitTag("bandeau")
+            assertEquals(0, savedMoves())
+
+            onNodeWithTag("case-$lit").performClick()
+            waitUntil(timeoutMillis = TIMEOUT) { savedMoves() >= 1 }
+            assertTrue(launched.elapsedNow() < 10.seconds, "premier geste en ${launched.elapsedNow()}")
+            waitUntil(timeoutMillis = TIMEOUT) { exists("coach-capture") || exists("coach-goal") || exists("resultat") }
+
+            playUntilResult(0..5)
+            assertTrue(exists("exploit") || exists("defaite-expliquee") || exists("verdict"))
+            onNodeWithTag("menu-principal").performClick()
+
+            // L'accueil : un seul gros bouton, le coup du jour, et plus jamais la première partie d'office.
+            waitTag("ecran-titre")
+            assertTrue(exists("jouer"))
+            assertTrue(exists("coup-du-jour"))
+            assertTrue(progress().tutorialSeen)
+        }
+    }
+
+    @Test
+    fun `le coup du jour - un mauvais essai est explique - le bon prolonge la serie`() =
+        runComposeUiTest(testTimeout = TEST_TIMEOUT) {
+            val puzzle = DailyPuzzles.forDay(DAY)
+            setContent { TestHost { App() } }
+            waitTag("ecran-titre")
+            onNodeWithTag("coup-du-jour-etat", useUnmergedTree = true).assertTextEquals("Nouveau")
+            onNodeWithTag("coup-du-jour").performClick()
+            waitTag("ecran-coup-du-jour")
+            assertTrue(exists("coup-searching"))
+
+            val wrong = (0..5).first { playable(it) && it != puzzle.solution }
+            onNodeWithTag("case-$wrong").performClick()
+            waitTag("coup-wrong")
+            onNodeWithTag("case-8").performClick()
+            waitTag("coup-blocked")
+
+            onNodeWithTag("case-${puzzle.solution}").performClick()
+            waitTag("coup-solved")
+            onNodeWithTag("serie").assertTextEquals("Série : 1 jour · Prochain palier : 3 jours")
+            onNodeWithTag("coup-termine").performClick()
+
+            waitTag("ecran-titre")
+            onNodeWithTag("coup-du-jour-etat", useUnmergedTree = true).assertTextEquals("✓ Fait")
+            // Déjà trouvé : l'écran le rappelle, sans rien à rejouer.
+            onNodeWithTag("coup-du-jour").performClick()
+            waitTag("coup-solved")
+            assertFalse((0..5).any { playable(it) })
+        }
+
+    @Test
+    fun `l'accueil tient en un gros bouton a portee de pouce - toutes les cibles font 44 dp`() {
+        for ((width, height) in listOf(360 to 640, 360 to 760, 412 to 915)) {
+            startApp(skipIntro = true)
+            runDesktopComposeUiTest(width, height, testTimeout = TEST_TIMEOUT) {
+                setContent { TestHost { App() } }
+                waitTag("ecran-titre")
+                waitForIdle()
+                val play = onNodeWithTag("jouer").fetchSemanticsNode().boundsInRoot
+                val line = play.center.y / height
+                // Zone du pouce : 72 à 79 % de la hauteur (un rien plus haut toléré sur les très petits écrans).
+                val zone = if (height < 700) 0.70f..0.79f else 0.72f..0.79f
+                assertTrue(line in zone, "$width × $height : gros bouton à ${line * 100} % de la hauteur")
+                assertTrue(play.width >= 240f && play.height >= 52f, "gros bouton de ${play.width} × ${play.height} dp")
+                // Rien ne déborde de l'écran, et tout ce qui se touche fait au moins 44 dp.
+                val targets = onAllNodes(hasClickAction()).fetchSemanticsNodes()
+                assertTrue(targets.size >= 7, "cibles trouvées : ${targets.size}")
+                for (node in targets) {
+                    val b = node.boundsInRoot
+                    assertTrue(b.width >= 44f && b.height >= 44f, "cible trop petite : ${b.width} × ${b.height}")
+                    assertTrue(b.top >= 0f && b.bottom <= height && b.left >= 0f && b.right <= width, "cible hors écran : $b")
+                }
+            }
+        }
+    }
+
+    private fun progress() =
+        GlobalContext
+            .get()
+            .get<ProgressRepository>()
+            .progress.value
+
+    private fun savedMoves(): Int = progress().current?.moves?.size ?: 0
+
     private companion object {
+        /** Le 13 décembre 2026 : coup du jour n° 13. */
+        const val DAY = 20_800L
         const val TIMEOUT = 20_000L
         const val MAX_MOVES = 300
         val TEST_TIMEOUT = 5.minutes

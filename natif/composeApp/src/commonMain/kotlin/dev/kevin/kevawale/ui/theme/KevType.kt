@@ -100,7 +100,7 @@ fun kevTypography(): KevTypography {
                 color = KevColors.Ivory,
             ),
         number = TextStyle(fontFamily = sans, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp, color = KevColors.GoldLight),
-        caption = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 12.sp, color = KevColors.IvoryFaint),
+        caption = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 12.sp, color = KevColors.IvoryMuted),
     )
 }
 

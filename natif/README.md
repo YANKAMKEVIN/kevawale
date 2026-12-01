@@ -39,11 +39,28 @@ même résultat. La CI web vérifie que `spec/` est à jour.
 
 `npm run natif:sons` rend le synthé WebAudio du jeu en fichiers WAV (mêmes sons, même musique).
 
+## Ce qui fait revenir
+
+- **Première partie guidée** : au premier lancement, on joue tout de suite contre l'adversaire le plus
+  facile ; une règle à la fois, une seule case éclairée (`domain/coach`).
+- **Coup du jour** : une position tirée d'une graine publique (le jour), la même pour tout le monde et
+  recalculable par n'importe qui ; trouver la meilleure capture prolonge la série (`domain/engagement`).
+- **Série, paliers, rangs** : le prochain palier et la prochaine récompense sont toujours annoncés à l'avance.
+  Ce suivi vit dans sa propre sauvegarde versionnée (`kevawale.suivi`) : la progression reste identique
+  à celle du jeu web.
+- **Fins de partie racontées** : dix titres de victoire, l'exploit nommé, la défaite expliquée (`domain/result`).
+
+Arguments des parcours automatisés : `rapide`, `capia N`, `sansintro` (arrive sur l'accueil).
+
 ## Qualité
 
 - `./gradlew ktlintCheck detekt` : style et analyse statique.
 - `./gradlew :core:jvmTest :kit:core:jvmTest koverVerify` : domaine, conformité, couverture ≥ 90 %.
 - `./gradlew :composeApp:desktopTest` : ViewModels et parcours d'interface complet (bureau).
+- **Grille de qualité** (vérifiée par ces mêmes tests, `QualityGridTest` et `AppJourneyTest`) : contraste de
+  tous les textes ≥ 4,5, couleurs porteuses de sens encore distinctes pour les trois daltonismes, cibles
+  tactiles ≥ 44 dp (cases du plateau comprises), gros bouton de l'accueil entre 72 et 79 % de la hauteur et
+  ≥ 240 × 52 dp, aucun écran avant la première partie, premier geste en moins de 10 s, aucun toucher sans réponse.
 - CI (`.github/workflows/natif.yml`) : tout ce qui précède, APK release lancé sur émulateur, parcours
   instrumenté (Route des Maîtres jouée au doigt, pause par le retour système, captures), tests Kotlin/Native
   et lancement sur simulateur iPhone.

@@ -63,7 +63,7 @@ fun <T> Segmented(
                         }.testTag("$tagPrefix-$i"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, style = KevTheme.type.button.copy(color = if (on) KevColors.Ink else KevColors.IvoryDim))
+                Text(label, style = KevTheme.type.button.copy(color = if (on) KevColors.Ebony else KevColors.IvoryDim))
             }
         }
     }
