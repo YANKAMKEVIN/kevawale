@@ -11,6 +11,7 @@ import org.koin.core.context.startKoin
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
 import platform.Foundation.NSCalendar
+import platform.Foundation.NSDate
 import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIViewController
 
@@ -40,10 +41,7 @@ private fun startGame() {
             aiCap = cap,
             version = version,
             skipIntro = "-sansintro" in args,
-            utcOffsetSeconds = {
-                NSCalendar.currentCalendar.timeZone.secondsFromGMT
-                    .toInt()
-            },
+            utcOffsetSeconds = { NSCalendar.currentCalendar.timeZone.secondsFromGMTForDate(NSDate()).toInt() },
         )
     val services = PlatformServices(IosStore(), IosHaptics(), IosSounds(), edgeSwipeBack = true)
     startKoin { modules(appModules(services, config)) }
