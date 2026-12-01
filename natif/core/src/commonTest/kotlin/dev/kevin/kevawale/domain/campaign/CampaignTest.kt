@@ -34,7 +34,7 @@ class CampaignTest {
     }
 
     @Test
-    fun `le prochain defi est le premier Maitre a battre et puis celui ou il reste une etoile`() {
+    fun `le prochain defi est le premier Maitre a battre puis celui ou il reste une etoile`() {
         assertEquals("ngo", Campaign.nextChallenge(Progress())?.id)
         val (p, _) = Campaign.record(Progress(), "ngo", win.copy(usedAssist = true))
         assertEquals("ekane", Campaign.nextChallenge(p)?.id)
