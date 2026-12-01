@@ -49,6 +49,9 @@ data class BoardLayout(
     /** Position des étiquettes de compte, une par case. */
     val labels: List<Point>,
 ) {
+    /** Diamètre réellement touchable de la plus petite case (tolérance du doigt comprise), en pixels. */
+    val touchDiameter: Float get() = pits.minOf { it.r } * 2 * HIT_TOLERANCE
+
     /** Case touchée par un point (tolérance généreuse pour le doigt), ou -1. */
     fun hitPit(
         x: Float,

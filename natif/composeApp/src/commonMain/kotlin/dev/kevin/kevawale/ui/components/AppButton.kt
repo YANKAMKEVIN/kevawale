@@ -58,7 +58,8 @@ fun AppButton(
                 Triple(
                     Brush.verticalGradient(listOf(KevColors.GoldLight, KevColors.Gold, KevColors.GoldDeep)),
                     KevColors.GoldLight,
-                    KevColors.Ink,
+                    // Ébène : lisible jusqu'au bas du dégradé d'or (contraste ≥ 4,5 partout).
+                    KevColors.Ebony,
                 )
             ButtonStyle.NORMAL ->
                 Triple(

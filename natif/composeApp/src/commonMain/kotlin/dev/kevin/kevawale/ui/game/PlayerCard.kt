@@ -98,11 +98,11 @@ private fun Thinking() {
     val t = rememberInfiniteTransition(label = "reflexion")
     val phase by t.animateFloat(0f, DOTS.toFloat(), infiniteRepeatable(tween(DOTS_MS), RepeatMode.Restart), label = "points")
     Row {
-        Text(stringResource(Res.string.status_thinking), style = KevTheme.type.label.copy(color = KevColors.Terracotta))
+        Text(stringResource(Res.string.status_thinking), style = KevTheme.type.label.copy(color = KevColors.TerracottaLight))
         for (i in 0 until DOTS) {
             Text(
                 ".",
-                style = KevTheme.type.label.copy(color = KevColors.Terracotta),
+                style = KevTheme.type.label.copy(color = KevColors.TerracottaLight),
                 modifier =
                     Modifier.alpha(
                         if (phase >=

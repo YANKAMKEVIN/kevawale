@@ -25,6 +25,8 @@ class GetDailyPuzzleUseCase(
 
 /** Où en est la série aujourd'hui. */
 data class DailyStatus(
+    /** Numéro du coup du jour. */
+    val number: Int,
     val streak: Int,
     val doneToday: Boolean,
     val tries: Int,
@@ -38,7 +40,13 @@ class GetDailyStatusUseCase(
     operator fun invoke(e: Engagement): DailyStatus {
         val today = clock.today()
         val streak = Streaks.current(e, today)
-        return DailyStatus(streak, Streaks.doneToday(e, today), Streaks.triesToday(e, today), Streaks.nextMilestone(streak))
+        return DailyStatus(
+            DailyPuzzles.number(today),
+            streak,
+            Streaks.doneToday(e, today),
+            Streaks.triesToday(e, today),
+            Streaks.nextMilestone(streak),
+        )
     }
 }
 

@@ -3,8 +3,10 @@ package dev.kevin.kevawale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import dev.kevin.kevawale.presentation.AppConfig
 import dev.kevin.kevawale.presentation.AppController
 import dev.kevin.kevawale.presentation.navigation.AppNavigator
 import dev.kevin.kevawale.resources.Res
@@ -21,7 +23,9 @@ fun App(
     services: PlatformServices = koinInject(),
     controller: AppController = koinInject(),
     navigator: AppNavigator = koinInject(),
+    config: AppConfig = koinInject(),
 ) {
+    remember { controller.openFirstGame(navigator, config) }
     LaunchedEffect(Unit) {
         controller.loadSounds { path -> Res.readBytes(path) }
         controller.followMusic()

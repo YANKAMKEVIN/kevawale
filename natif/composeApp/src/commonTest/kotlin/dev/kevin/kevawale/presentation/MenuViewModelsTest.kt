@@ -2,10 +2,13 @@ package dev.kevin.kevawale.presentation
 
 import dev.kevin.kevawale.domain.campaign.Masters
 import dev.kevin.kevawale.domain.model.AnimSpeed
+import dev.kevin.kevawale.domain.model.DailyRecord
+import dev.kevin.kevawale.domain.model.Engagement
 import dev.kevin.kevawale.domain.model.MasterRecord
 import dev.kevin.kevawale.domain.model.MatchMode
 import dev.kevin.kevawale.domain.model.Player
 import dev.kevin.kevawale.domain.model.Progress
+import dev.kevin.kevawale.domain.model.Rank
 import dev.kevin.kevawale.domain.model.SavedMatch
 import dev.kevin.kevawale.domain.model.Tally
 import dev.kevin.kevawale.domain.usecase.MarkEndingSeenUseCase
@@ -26,8 +29,9 @@ import dev.kevin.kevawale.presentation.quick.QuickSetupViewModel
 import dev.kevin.kevawale.presentation.quick.StarterChoice
 import dev.kevin.kevawale.presentation.settings.SettingsEvent
 import dev.kevin.kevawale.presentation.settings.SettingsViewModel
+import dev.kevin.kevawale.presentation.title.DailyUiSummary
+import dev.kevin.kevawale.presentation.title.PrimaryAction
 import dev.kevin.kevawale.presentation.title.TitleEvent
-import dev.kevin.kevawale.presentation.title.TitleViewModel
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,7 +53,7 @@ class MenuViewModelsTest {
                     ),
                 )
             val nav = AppNavigator()
-            val vm = TitleViewModel(ObserveProgressUseCase(repo), nav, AppConfig(version = "9.9"))
+            val vm = titleViewModel(repo, nav, AppConfig(version = "9.9"))
             assertEquals(TitleUiStateExpect(true, 2, "9.9"), vm.state.value.let { TitleUiStateExpect(it.canResume, it.stars, it.version) })
             vm.onEvent(TitleEvent.ResumeClicked)
             assertEquals(Route.Game(GameLaunch.Resume), nav.current)
@@ -61,7 +65,7 @@ class MenuViewModelsTest {
     fun `le titre ouvre chaque ecran`() =
         withMain {
             val nav = AppNavigator()
-            val vm = TitleViewModel(ObserveProgressUseCase(FakeProgressRepository()), nav, AppConfig())
+            val vm = titleViewModel(FakeProgressRepository(), nav)
             val expected =
                 mapOf(
                     TitleEvent.CampaignClicked to Route.Campaign,
@@ -75,6 +79,64 @@ class MenuViewModelsTest {
                 assertEquals(route, nav.current)
                 nav.back()
             }
+        }
+
+    @Test
+    fun `le gros bouton de l'accueil lance toujours la suite la plus naturelle`() =
+        withMain {
+            // Nouveau venu : la première partie guidée.
+            val repo = FakeProgressRepository()
+            val nav = AppNavigator()
+            val vm = titleViewModel(repo, nav)
+            assertEquals(PrimaryAction.FirstGame, vm.state.value.primary)
+            vm.onEvent(TitleEvent.PlayClicked)
+            assertEquals(Route.Game(GameLaunch.FirstGame), nav.current)
+            nav.back()
+
+            // Une partie en cours : la reprendre.
+            repo.update { it.copy(tutorialSeen = true, current = saved) }
+            assertEquals(PrimaryAction.Resume, vm.state.value.primary)
+            vm.onEvent(TitleEvent.PlayClicked)
+            assertEquals(Route.Game(GameLaunch.Resume), nav.current)
+            nav.back()
+
+            // Sinon : le prochain Maître à défier.
+            repo.update { it.copy(current = null) }
+            val first = Masters.ALL.first()
+            assertEquals(PrimaryAction.Challenge(first.id, first.name), vm.state.value.primary)
+            vm.onEvent(TitleEvent.PlayClicked)
+            assertEquals(Route.MasterIntro(first.id), nav.current)
+            nav.back()
+
+            // Toutes les étoiles gagnées : la Route, pour rejouer où l'on veut.
+            repo.update { p -> p.copy(campaign = Masters.ALL.associate { it.id to MasterRecord(listOf(true, true, true), wins = 1) }) }
+            assertEquals(PrimaryAction.Campaign, vm.state.value.primary)
+            vm.onEvent(TitleEvent.PlayClicked)
+            assertEquals(Route.Campaign, nav.current)
+        }
+
+    @Test
+    fun `l'accueil annonce le coup du jour - la serie - son prochain palier et le rang`() =
+        withMain {
+            val engagement = FakeEngagementRepository()
+            val nav = AppNavigator()
+            val vm = titleViewModel(FakeProgressRepository(), nav, engagement = engagement)
+            assertEquals(DailyUiSummary(number = 13, streak = 0, doneToday = false, nextMilestone = 3), vm.state.value.daily)
+            assertEquals(Rank.SEED, vm.state.value.rank)
+
+            engagement.update {
+                Engagement(streak = 3, bestStreak = 3, lastDay = TEST_DAY, daily = DailyRecord(TEST_DAY, 2, true), victories = 3)
+            }
+            assertEquals(DailyUiSummary(number = 13, streak = 3, doneToday = true, nextMilestone = 7), vm.state.value.daily)
+            assertEquals(Rank.SOWER, vm.state.value.rank)
+
+            // Un jour manqué : la série est perdue, et l'accueil le dit sans attendre.
+            engagement.update { it.copy(lastDay = TEST_DAY - 2, daily = DailyRecord(TEST_DAY - 2, 1, true)) }
+            assertEquals(0, vm.state.value.daily.streak)
+            assertFalse(vm.state.value.daily.doneToday)
+
+            vm.onEvent(TitleEvent.DailyClicked)
+            assertEquals(Route.Daily, nav.current)
         }
 
     @Test
@@ -146,7 +208,7 @@ class MenuViewModelsTest {
 
             // Titre : le duo attend la confirmation ; « garder ma partie » ne lance rien.
             val nav = AppNavigator()
-            val title = TitleViewModel(observe, nav, AppConfig())
+            val title = titleViewModel(repo, nav)
             title.onEvent(TitleEvent.DuoClicked)
             assertEquals(Route.Title, nav.current)
             assertTrue(title.state.value.isReplaceConfirmVisible)
@@ -187,7 +249,8 @@ class MenuViewModelsTest {
             val nav = AppNavigator()
             nav.open(Route.Settings)
             val observe = ObserveProgressUseCase(repo)
-            val vm = SettingsViewModel(observe, UpdateSettingsUseCase(repo), ResetProgressUseCase(repo), nav)
+            val engagement = FakeEngagementRepository(Engagement(streak = 3, victories = 5))
+            val vm = SettingsViewModel(observe, UpdateSettingsUseCase(repo), ResetProgressUseCase(repo, engagement), nav)
             vm.onEvent(SettingsEvent.MusicChanged(0.25f))
             vm.onEvent(SettingsEvent.SfxChanged(2f))
             vm.onEvent(SettingsEvent.HapticsToggled)
@@ -204,6 +267,7 @@ class MenuViewModelsTest {
             assertEquals(0, repo.resets)
             vm.onEvent(SettingsEvent.ResetClicked)
             assertEquals(1, repo.resets)
+            assertEquals(Engagement(), engagement.engagement.value, "la série et le rang repartent de zéro avec la progression")
             assertEquals(Route.Title, nav.current)
         }
 

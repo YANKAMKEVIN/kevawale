@@ -17,6 +17,9 @@ sealed interface GameLaunch {
 
     /** Reprend la partie enregistrée. */
     data object Resume : GameLaunch
+
+    /** Première partie : un adversaire facile, les règles apprises en jouant. */
+    data object FirstGame : GameLaunch
 }
 
 /** Les écrans du jeu. */
@@ -40,6 +43,9 @@ sealed interface Route {
     ) : Route
 
     data object Ending : Route
+
+    /** Le coup du jour. */
+    data object Daily : Route
 }
 
 /** Une entrée de la pile : un écran et son identifiant unique (durée de vie de ses ViewModels). */

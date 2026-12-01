@@ -88,6 +88,7 @@ fun GameScreenContent(
                     Modifier.testTag("menu"),
                 )
             }
+            state.coach?.let { CoachBanner(it, Modifier.fillMaxWidth()) }
             BoardView(
                 board = state.board,
                 animation = state.animation,
@@ -97,28 +98,10 @@ fun GameScreenContent(
                 onAnimationFinished = { onEvent(GameEvent.AnimationFinished(it)) },
                 onSeedEvent = { onEvent(GameEvent.BoardEffect(it)) },
                 onOrientationChanged = { boardPortrait = it },
+                onBlockedTap = { onEvent(GameEvent.BlockedPitTapped(it)) },
                 modifier = Modifier.weight(1f).fillMaxWidth().testTag("plateau"),
             )
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-            ) {
-                PlayerCard(state.players[0], side = 0, modifier = Modifier.weight(1f), boardPortrait = boardPortrait)
-                RoundIconButton(KevIcons.Undo, stringResource(Res.string.action_undo), {
-                    onEvent(GameEvent.UndoClicked)
-                }, Modifier.testTag("annuler"), enabled = state.canUndo)
-                if (state.mode != MatchMode.DUO) {
-                    RoundIconButton(
-                        KevIcons.Hint,
-                        stringResource(Res.string.action_hint),
-                        { onEvent(GameEvent.HintClicked) },
-                        Modifier.testTag("conseil"),
-                        enabled = state.canHint,
-                        tint = KevColors.Jade,
-                    )
-                }
-            }
+            BottomBar(state, boardPortrait, onEvent)
         }
         GameToast(state.toast, Modifier.align(Alignment.Center))
         if (state.isPaused) {
@@ -136,6 +119,39 @@ fun GameScreenContent(
                 onNext = { onEvent(GameEvent.NextClicked) },
                 onAgain = { onEvent(GameEvent.AgainClicked) },
                 onHome = { onEvent(GameEvent.HomeClicked) },
+            )
+        }
+    }
+}
+
+/** Sous le plateau : la carte du joueur, annuler, conseil. */
+@Composable
+private fun BottomBar(
+    state: GameUiState,
+    boardPortrait: Boolean,
+    onEvent: (GameEvent) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        PlayerCard(state.players[0], side = 0, modifier = Modifier.weight(1f), boardPortrait = boardPortrait)
+        RoundIconButton(
+            KevIcons.Undo,
+            stringResource(Res.string.action_undo),
+            { onEvent(GameEvent.UndoClicked) },
+            Modifier.testTag("annuler"),
+            enabled = state.canUndo,
+        )
+        if (state.mode != MatchMode.DUO) {
+            RoundIconButton(
+                KevIcons.Hint,
+                stringResource(Res.string.action_hint),
+                { onEvent(GameEvent.HintClicked) },
+                Modifier.testTag("conseil"),
+                enabled = state.canHint,
+                tint = KevColors.Jade,
             )
         }
     }

@@ -4,10 +4,6 @@
     <string name="title_name">Kevawalé</string>
     <string name="title_tagline">Le jeu des semailles, de Ebolowa à Foumban</string>
     <string name="title_resume">Reprendre la partie</string>
-    <string name="title_campaign">La Route des Maîtres</string>
-    <string name="title_campaign_stars">La Route des Maîtres · %1$d ★</string>
-    <string name="title_quick">Partie rapide</string>
-    <string name="title_duo">Deux joueurs</string>
     <string name="title_rules">Règles</string>
     <string name="title_settings">Réglages</string>
     <string name="title_footnote">Awalé, variante abapa · v%1$s</string>
@@ -136,6 +132,104 @@
     <string name="result_ending">Voir la fin</string>
     <string name="result_again">Rejouer</string>
     <string name="result_menu">Menu principal</string>
+
+    <!-- Accueil : gros bouton, coup du jour, rang -->
+    <string name="title_play_first">Jouer ma première partie</string>
+    <string name="title_play_challenge">Défier %1$s</string>
+    <string name="title_play_campaign">Reprendre la Route</string>
+    <string name="title_campaign_short">La Route</string>
+    <string name="title_campaign_short_stars">La Route · %1$d ★</string>
+    <string name="title_quick_short">Rapide</string>
+    <string name="title_duo_short">À deux</string>
+    <string name="daily_title">Coup du jour n° %1$d</string>
+    <string name="daily_card_todo">Trouve la plus grosse capture</string>
+    <string name="daily_card_done">Trouvé. Reviens demain.</string>
+    <string name="daily_card_new">Nouveau</string>
+    <string name="daily_card_check">✓ Fait</string>
+    <plurals name="streak_days">
+        <item quantity="one">Série : %1$d jour</item>
+        <item quantity="other">Série : %1$d jours</item>
+    </plurals>
+    <string name="streak_none">Commence ta série aujourd’hui</string>
+    <string name="streak_next">Prochain palier : %1$d jours</string>
+    <string name="rank_line">Rang : %1$s</string>
+    <string name="rank_seed">Graine</string>
+    <string name="rank_sower">Semeur</string>
+    <string name="rank_harvester">Moissonneur</string>
+    <string name="rank_keeper">Gardien du grenier</string>
+    <string name="rank_elder">Ancien du village</string>
+    <string name="rank_sage">Sage des semailles</string>
+    <string name="rank_golden">Graine d’Or</string>
+
+    <!-- Coup du jour -->
+    <string name="daily_subtitle">La même position pour tout le monde, aujourd’hui</string>
+    <string name="daily_goal">À toi de jouer : quelle case prend le plus de graines ?</string>
+    <string name="daily_wrong_none">Cette case ne prend rien. Cherche encore.</string>
+    <plurals name="daily_wrong">
+        <item quantity="one">Cette case prend %1$d graine. Il y a mieux.</item>
+        <item quantity="other">Cette case prend %1$d graines. Il y a mieux.</item>
+    </plurals>
+    <string name="daily_blocked">Choisis une de tes cases qui a des graines.</string>
+    <string name="daily_solved">Bien vu : %1$d graines d’un coup !</string>
+    <string name="daily_already">Déjà trouvé aujourd’hui : la case conseillée prenait %1$d graines.</string>
+    <plurals name="daily_tries">
+        <item quantity="one">Trouvé du premier coup</item>
+        <item quantity="other">Trouvé en %1$d essais</item>
+    </plurals>
+    <string name="daily_tomorrow">Un nouveau coup t’attend demain.</string>
+    <string name="daily_done">Retour à l’accueil</string>
+
+    <!-- Première partie guidée -->
+    <string name="coach_sow">Touche la case éclairée : ses graines se sèment une à une dans les cases suivantes.</string>
+    <string name="coach_capture">Ta dernière graine peut faire 2 ou 3 chez l’adversaire : touche la case éclairée et prends %1$d graines.</string>
+    <string name="coach_goal">Le but : 25 graines dans ton grenier. À toi de choisir ta case !</string>
+    <string name="coach_watch">Regarde : les graines se sèment une à une, case après case.</string>
+    <string name="coach_progress">Ton grenier : %1$d sur 25 graines pour gagner.</string>
+    <string name="coach_label">Première partie</string>
+    <string name="toast_not_your_pit">Cette case est à ton adversaire : joue de ton côté.</string>
+    <string name="toast_empty_pit">Cette case est vide : choisis-en une qui a des graines.</string>
+    <string name="toast_not_your_turn">Patience : ce n’est pas encore ton tour.</string>
+    <string name="toast_follow_coach">Pour l’instant, touche la case éclairée.</string>
+
+    <!-- Fin de partie : titres, exploit, défaite expliquée, prochaine récompense -->
+    <string name="victory_shutout">Grenier verrouillé</string>
+    <string name="victory_raid">Razzia</string>
+    <string name="victory_royal">Récolte royale</string>
+    <string name="victory_full_store">Grenier plein</string>
+    <string name="victory_sure_hand">Main sûre</string>
+    <string name="victory_flawless">Sans faute</string>
+    <string name="victory_photo_finish">Au finish</string>
+    <string name="victory_on_the_wire">Sur le fil</string>
+    <string name="victory_fine_harvest">Belle récolte</string>
+    <string name="victory_well_sown">Bien semé</string>
+    <plurals name="feat_shutout">
+        <item quantity="one">Ton adversaire n’a pris que %1$d graine.</item>
+        <item quantity="other">Ton adversaire n’a pris que %1$d graines.</item>
+    </plurals>
+    <string name="feat_shutout_zero">Ton adversaire n’a rien pris du tout.</string>
+    <string name="feat_margin">%1$d graines d’avance : une vraie démonstration.</string>
+    <string name="feat_big_capture">Une capture de %1$d graines d’un seul coup.</string>
+    <string name="feat_pure">Sans conseil ni retour arrière.</string>
+    <plurals name="feat_narrow">
+        <item quantity="one">Gagné d’une seule graine.</item>
+        <item quantity="other">Gagné de %1$d graines seulement.</item>
+    </plurals>
+    <string name="feat_plain">25 graines au grenier : la partie est à toi.</string>
+    <plurals name="defeat_close">
+        <item quantity="one">Il ne te manquait qu’une graine.</item>
+        <item quantity="other">Il ne te manquait que %1$d graines.</item>
+    </plurals>
+    <string name="defeat_big_capture">Une seule capture adverse t’a coûté %1$d graines : surveille tes cases à 1 ou 2 graines.</string>
+    <string name="defeat_outpaced">Il te manquait %1$d graines : cherche les cases adverses à 1 ou 2 graines.</string>
+    <string name="defeat_resigned">La revanche est à un toucher.</string>
+    <string name="reward_star">Prochaine étoile : %1$s</string>
+    <plurals name="reward_rank">
+        <item quantity="one">Encore %1$d victoire pour devenir %2$s</item>
+        <item quantity="other">Encore %1$d victoires pour devenir %2$s</item>
+    </plurals>
+    <string name="reward_harder">Prêt pour plus fort ? %1$s t’attend.</string>
+    <string name="result_promoted">Nouveau rang : %1$s</string>
+    <string name="result_retry">Revanche</string>
 
     <!-- Fin -->
     <string name="ending_crown">Maître des Graines d’Or</string>

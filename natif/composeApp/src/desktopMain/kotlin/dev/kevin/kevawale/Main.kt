@@ -11,11 +11,17 @@ import dev.kevin.kit.ui.NoHaptics
 import dev.kevin.kit.ui.NoSounds
 import dev.kevin.kit.ui.PlatformServices
 import org.koin.core.context.startKoin
+import java.util.TimeZone
 
 /** Version de bureau, pour développer l'interface sans téléphone (sauvegarde en mémoire, sans son). */
 fun main() {
+    val config =
+        AppConfig(
+            version = "bureau",
+            utcOffsetSeconds = { TimeZone.getDefault().getOffset(System.currentTimeMillis()) / MILLIS },
+        )
     startKoin {
-        modules(appModules(PlatformServices(MemoryStore(), NoHaptics, NoSounds, edgeSwipeBack = false), AppConfig(version = "bureau")))
+        modules(appModules(PlatformServices(MemoryStore(), NoHaptics, NoSounds, edgeSwipeBack = false), config))
     }
     application {
         Window(
@@ -25,3 +31,5 @@ fun main() {
         ) { App() }
     }
 }
+
+private const val MILLIS = 1000

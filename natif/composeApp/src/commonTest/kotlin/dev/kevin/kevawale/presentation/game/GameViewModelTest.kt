@@ -3,16 +3,21 @@ package dev.kevin.kevawale.presentation.game
 import dev.kevin.kevawale.domain.match.Match
 import dev.kevin.kevawale.domain.model.EndReason
 import dev.kevin.kevawale.domain.model.MatchMode
+import dev.kevin.kevawale.domain.model.NextReward
 import dev.kevin.kevawale.domain.model.Player
 import dev.kevin.kevawale.domain.model.Progress
+import dev.kevin.kevawale.domain.result.DefeatNote
 import dev.kevin.kevawale.domain.rules.Awale
 import dev.kevin.kevawale.domain.usecase.ChooseAiMoveUseCase
 import dev.kevin.kevawale.domain.usecase.GetHintUseCase
+import dev.kevin.kevawale.domain.usecase.MarkTutorialSeenUseCase
 import dev.kevin.kevawale.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevawale.domain.usecase.RecordMatchResultUseCase
+import dev.kevin.kevawale.domain.usecase.RecordVictoryUseCase
 import dev.kevin.kevawale.domain.usecase.ResumeMatchUseCase
 import dev.kevin.kevawale.domain.usecase.SaveCurrentMatchUseCase
 import dev.kevin.kevawale.presentation.AppConfig
+import dev.kevin.kevawale.presentation.FakeEngagementRepository
 import dev.kevin.kevawale.presentation.FakeProgressRepository
 import dev.kevin.kevawale.presentation.RecordingSounds
 import dev.kevin.kevawale.presentation.board.SeedEvent
@@ -34,6 +39,7 @@ import kotlin.test.assertTrue
 class GameViewModelTest {
     private val repo = FakeProgressRepository()
     private val sounds = RecordingSounds()
+    private val engagement = FakeEngagementRepository()
     private val nav = AppNavigator()
 
     /** Mode rapide, IA plafonnée, tout calculé sur le fil du test (aucune attente). */
@@ -49,10 +55,10 @@ class GameViewModelTest {
                 observeProgress = ObserveProgressUseCase(repo),
                 saveCurrent = SaveCurrentMatchUseCase(repo),
                 resume = ResumeMatchUseCase(repo),
-                record = RecordMatchResultUseCase(repo),
                 chooseAiMove = ChooseAiMoveUseCase(Dispatchers.Main),
                 hint = GetHintUseCase(Dispatchers.Main),
                 feedback = feedbackFor(repo, sounds),
+                extras = GameExtras(RecordMatchResultUseCase(repo), RecordVictoryUseCase(engagement), MarkTutorialSeenUseCase(repo)),
             )
         return GameViewModel(launch, deps)
     }
@@ -172,6 +178,9 @@ class GameViewModelTest {
             val r = assertNotNull(vm.state.value.result)
             assertEquals(ResultKind.DEFEAT, r.kind)
             assertEquals(EndReason.RESIGN, r.reason)
+            assertEquals(DefeatNote.Resigned, r.defeat, "une défaite dit toujours ce qui s'est passé")
+            assertNull(r.praise)
+            assertEquals(0, engagement.engagement.value.victories)
             assertFalse(vm.state.value.isPaused)
             assertEquals(
                 1,
@@ -210,6 +219,9 @@ class GameViewModelTest {
             assertEquals(true, r.stars?.first()?.earned)
             assertEquals(false, r.stars?.get(2)?.earned, "« sans conseil » ne peut pas être gagnée en suivant les conseils")
             assertTrue(r.celebrate)
+            assertNotNull(r.praise, "une victoire a son titre et son exploit")
+            assertIs<NextReward.Star>(r.reward, "la prochaine étoile à gagner est annoncée")
+            assertEquals(1, engagement.engagement.value.victories)
             vm.onEvent(GameEvent.NextClicked)
             assertEquals(Route.MasterIntro("ekane"), nav.current)
             assertEquals(
@@ -257,6 +269,94 @@ class GameViewModelTest {
                 PlayerStatus.YOUR_TURN,
                 vm.state.value.players[1]
                     .status,
+            )
+        }
+
+    @Test
+    fun `la premiere partie apprend une regle a la fois - une seule case eclairee`() =
+        withMain {
+            val vm = vm(GameLaunch.FirstGame)
+            val coach = assertNotNull(vm.state.value.coach)
+            assertEquals(CoachLine.SOW, coach.line)
+            val lit = assertNotNull(coach.pit)
+            assertEquals(setOf(lit), vm.state.value.board.legal, "seule la case de la leçon se joue")
+            assertEquals(lit, vm.state.value.board.spotlight)
+            assertFalse(vm.state.value.canHint)
+            assertFalse(repo.progress.value.tutorialSeen)
+
+            // Une autre de ses cases : rien n'est joué, le jeu renvoie vers la case éclairée.
+            val other = (0..5).first { it != lit }
+            vm.onEvent(GameEvent.BlockedPitTapped(other))
+            assertEquals(
+                ToastMessage.FollowCoach,
+                vm.state.value.toast
+                    ?.message,
+            )
+            assertEquals(
+                0,
+                repo.progress.value.current
+                    ?.moves
+                    ?.size,
+            )
+
+            vm.onEvent(GameEvent.PitTapped(lit))
+            assertTrue(repo.progress.value.tutorialSeen, "la première partie n'est proposée d'office qu'une fois")
+            val next = assertNotNull(vm.state.value.coach)
+            assertTrue(next.line == CoachLine.CAPTURE || next.line == CoachLine.GOAL, "leçon suivante : ${next.line}")
+
+            // Jusqu'au bout : les leçons s'épuisent, le bandeau suit alors le grenier, et la partie se termine.
+            var guard = 0
+            val seen = mutableSetOf(CoachLine.SOW)
+            while (vm.state.value.result == null && guard++ < 400) {
+                vm.state.value.coach
+                    ?.let { seen += it.line }
+                vm.playFirstLegal()
+            }
+            assertNotNull(vm.state.value.result)
+            assertTrue(CoachLine.GOAL in seen && CoachLine.PROGRESS in seen, "lignes vues : $seen")
+            assertEquals(
+                1,
+                repo.progress.value.quick["1"]
+                    ?.let { it.wins + it.losses + it.draws },
+                "adversaire le plus facile",
+            )
+        }
+
+    @Test
+    fun `aucun toucher ne reste sans reponse - une case injouable dit pourquoi`() =
+        withMain {
+            val vm = vm(GameLaunch.Duo)
+            vm.onEvent(GameEvent.BlockedPitTapped(7))
+            assertEquals(
+                ToastMessage.NotYourPit,
+                vm.state.value.toast
+                    ?.message,
+            )
+            vm.onEvent(GameEvent.PitTapped(0))
+            vm.onEvent(GameEvent.PitTapped(6))
+            // La case 0 vient d'être semée : elle est vide.
+            assertEquals(0, vm.state.value.board.position.pits[0])
+            vm.onEvent(GameEvent.PitTapped(0))
+            assertEquals(
+                ToastMessage.EmptyPit,
+                vm.state.value.toast
+                    ?.message,
+            )
+            assertEquals(
+                2,
+                repo.progress.value.current
+                    ?.moves
+                    ?.size,
+            )
+
+            // Pendant l'animation de son propre coup : ce n'est pas encore son tour.
+            val slow = vm(GameLaunch.Duo, AppConfig())
+            slow.onEvent(GameEvent.PitTapped(0))
+            slow.onEvent(GameEvent.BlockedPitTapped(3))
+            assertEquals(
+                ToastMessage.NotYourTurn,
+                slow.state.value.toast
+                    ?.message,
             )
         }
 }

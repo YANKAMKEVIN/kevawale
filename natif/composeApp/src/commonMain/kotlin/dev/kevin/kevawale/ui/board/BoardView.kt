@@ -67,6 +67,7 @@ fun BoardView(
     onSeedEvent: (SeedEvent) -> Unit,
     modifier: Modifier = Modifier,
     onOrientationChanged: (portrait: Boolean) -> Unit = {},
+    onBlockedTap: (Int) -> Unit = {},
 ) {
     val orientation by rememberUpdatedState(onOrientationChanged)
     val scene = remember { BoardScene(board.position) }
@@ -77,6 +78,7 @@ fun BoardView(
     val measurer = rememberTextMeasurer()
     val latestBoard by rememberUpdatedState(board)
     val tap by rememberUpdatedState(onPitTapped)
+    val blocked by rememberUpdatedState(onBlockedTap)
     SceneClock(scene, board, animation, fast, { layout }, clock, onAnimationFinished, onSeedEvent)
 
     BoxWithConstraints(modifier) {
@@ -92,7 +94,7 @@ fun BoardView(
         Spacer(
             Modifier
                 .fillMaxSize()
-                .pitPress(l, { latestBoard.legal }, { pressed = it }, { tap(it) })
+                .pitPress(l, { latestBoard.legal }, { pressed = it }, { tap(it) }, { blocked(it) })
                 .drawBehind {
                     paintOverlay(l, scene, OverlayInput(latestBoard, pressed, clock.longValue, showHint = true), brushes, measurer)
                 },
@@ -101,18 +103,26 @@ fun BoardView(
     }
 }
 
-/** Appui sur une case : la case s'allume (aperçu) tant que le doigt reste dessus ; lâcher joue, glisser dehors renonce. */
+/**
+ * Appui sur une case : la case s'allume (aperçu) tant que le doigt reste dessus ; lâcher joue, glisser dehors renonce.
+ * Une case qu'on ne peut pas jouer répond aussi ([onBlocked]) : aucun toucher ne reste sans effet.
+ */
 private fun Modifier.pitPress(
     l: BoardLayout,
     legal: () -> Set<Int>,
     onPressed: (Int) -> Unit,
     onTap: (Int) -> Unit,
+    onBlocked: (Int) -> Unit,
 ): Modifier =
     pointerInput(l) {
         awaitEachGesture {
             val down = awaitFirstDown()
             val pit = l.hitPit(down.position.x, down.position.y)
-            if (pit < 0 || pit !in legal()) return@awaitEachGesture
+            if (pit < 0) return@awaitEachGesture
+            if (pit !in legal()) {
+                onBlocked(pit)
+                return@awaitEachGesture
+            }
             onPressed(pit)
             var inside = true
             while (true) {

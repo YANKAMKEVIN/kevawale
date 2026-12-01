@@ -1,7 +1,11 @@
 package dev.kevin.kevawale.presentation
 
+import dev.kevin.kevawale.domain.model.Progress
 import dev.kevin.kevawale.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevawale.presentation.feedback.Sounds
+import dev.kevin.kevawale.presentation.navigation.AppNavigator
+import dev.kevin.kevawale.presentation.navigation.GameLaunch
+import dev.kevin.kevawale.presentation.navigation.Route
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -48,5 +52,28 @@ class AppControllerTest {
         assertEquals(false, sounds.suspended)
         controller.uiTap()
         assertEquals(Sounds.UI, sounds.played.last())
+    }
+
+    @Test
+    fun `au premier lancement - un nouveau venu joue tout de suite sa premiere partie`() {
+        val nav = AppNavigator()
+        controller.openFirstGame(nav, AppConfig())
+        assertEquals(Route.Game(GameLaunch.FirstGame), nav.current)
+        // Une seule fois par lancement : revenu à l'accueil, il y reste.
+        nav.home()
+        controller.openFirstGame(nav, AppConfig())
+        assertEquals(Route.Title, nav.current)
+    }
+
+    @Test
+    fun `un joueur qui a deja joue - ou un parcours automatise - arrive sur l'accueil`() {
+        val nav = AppNavigator()
+        controller.openFirstGame(nav, AppConfig(skipIntro = true))
+        assertEquals(Route.Title, nav.current)
+
+        val known = FakeProgressRepository(Progress(tutorialSeen = true))
+        val other = AppController(ObserveProgressUseCase(known), feedbackFor(known, sounds), sounds)
+        other.openFirstGame(nav, AppConfig())
+        assertEquals(Route.Title, nav.current)
     }
 }

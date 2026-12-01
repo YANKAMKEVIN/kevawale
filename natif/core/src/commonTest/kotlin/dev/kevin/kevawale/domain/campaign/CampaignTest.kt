@@ -34,6 +34,26 @@ class CampaignTest {
     }
 
     @Test
+    fun `le prochain defi est le premier Maitre a battre, puis celui ou il reste une etoile`() {
+        assertEquals("ngo", Campaign.nextChallenge(Progress())?.id)
+        val (p, _) = Campaign.record(Progress(), "ngo", win.copy(usedAssist = true))
+        assertEquals("ekane", Campaign.nextChallenge(p)?.id)
+        val all = Masters.ALL.associate { it.id to MasterRecord(listOf(true, true, true), wins = 1) }
+        assertNull(Campaign.nextChallenge(Progress(campaign = all)))
+        val oneLeft = all + ("dibussi" to MasterRecord(listOf(true, false, true), wins = 1))
+        assertEquals("dibussi", Campaign.nextChallenge(Progress(campaign = oneLeft))?.id)
+    }
+
+    @Test
+    fun `un nouveau venu n'a encore rien joue`() {
+        assertTrue(Campaign.isNewcomer(Progress()))
+        assertFalse(Campaign.isNewcomer(Progress(tutorialSeen = true)))
+        assertFalse(Campaign.isNewcomer(Progress(duo = 1)))
+        assertFalse(Campaign.isNewcomer(Campaign.record(Progress(), "ngo", win).first))
+        assertFalse(Campaign.isNewcomer(Campaign.recordQuick(Progress(), 1, Player.SOUTH)))
+    }
+
+    @Test
     fun `battre le dernier Maitre termine la route une seule fois`() {
         var p = Progress()
         Masters.ALL.forEach { m -> p = Campaign.record(p, m.id, win).first }

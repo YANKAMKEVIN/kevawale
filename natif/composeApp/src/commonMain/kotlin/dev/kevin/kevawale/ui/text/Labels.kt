@@ -2,6 +2,7 @@ package dev.kevin.kevawale.ui.text
 
 import androidx.compose.runtime.Composable
 import dev.kevin.kevawale.domain.model.EndReason
+import dev.kevin.kevawale.domain.model.Rank
 import dev.kevin.kevawale.domain.model.StarGoal
 import dev.kevin.kevawale.presentation.game.PlayerLabel
 import dev.kevin.kevawale.resources.Res
@@ -19,11 +20,21 @@ import dev.kevin.kevawale.resources.player_duo_south_status_portrait
 import dev.kevin.kevawale.resources.player_level_status
 import dev.kevin.kevawale.resources.player_me
 import dev.kevin.kevawale.resources.player_me_status
+import dev.kevin.kevawale.resources.rank_elder
+import dev.kevin.kevawale.resources.rank_golden
+import dev.kevin.kevawale.resources.rank_harvester
+import dev.kevin.kevawale.resources.rank_keeper
+import dev.kevin.kevawale.resources.rank_sage
+import dev.kevin.kevawale.resources.rank_seed
+import dev.kevin.kevawale.resources.rank_sower
 import dev.kevin.kevawale.resources.reason_famine
 import dev.kevin.kevawale.resources.reason_resign
 import dev.kevin.kevawale.resources.reason_stalled
 import dev.kevin.kevawale.resources.store_description
 import dev.kevin.kevawale.resources.store_description_me
+import dev.kevin.kevawale.resources.streak_days
+import dev.kevin.kevawale.resources.streak_next
+import dev.kevin.kevawale.resources.streak_none
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,3 +99,28 @@ fun reasonText(reason: EndReason): String? =
         EndReason.RESIGN -> stringResource(Res.string.reason_resign)
         EndReason.SCORE -> null
     }
+
+@Composable
+fun rankName(rank: Rank): String =
+    stringResource(
+        when (rank) {
+            Rank.SEED -> Res.string.rank_seed
+            Rank.SOWER -> Res.string.rank_sower
+            Rank.HARVESTER -> Res.string.rank_harvester
+            Rank.KEEPER -> Res.string.rank_keeper
+            Rank.ELDER -> Res.string.rank_elder
+            Rank.SAGE -> Res.string.rank_sage
+            Rank.GOLDEN -> Res.string.rank_golden
+        },
+    )
+
+/** La série en une ligne : sa longueur, puis le prochain palier annoncé à l'avance. */
+@Composable
+fun streakLine(
+    streak: Int,
+    nextMilestone: Int?,
+): String {
+    if (streak <= 0) return stringResource(Res.string.streak_none)
+    val days = pluralStringResource(Res.plurals.streak_days, streak, streak)
+    return if (nextMilestone == null) days else days + " · " + stringResource(Res.string.streak_next, nextMilestone)
+}

@@ -30,9 +30,13 @@ import dev.kevin.kevawale.presentation.game.ToastUiState
 import dev.kevin.kevawale.resources.Res
 import dev.kevin.kevawale.resources.toast_capture
 import dev.kevin.kevawale.resources.toast_capture_by
+import dev.kevin.kevawale.resources.toast_empty_pit
 import dev.kevin.kevawale.resources.toast_famine
+import dev.kevin.kevawale.resources.toast_follow_coach
 import dev.kevin.kevawale.resources.toast_grand_slam
 import dev.kevin.kevawale.resources.toast_must_feed
+import dev.kevin.kevawale.resources.toast_not_your_pit
+import dev.kevin.kevawale.resources.toast_not_your_turn
 import dev.kevin.kevawale.resources.toast_stalled
 import dev.kevin.kevawale.ui.text.playerName
 import dev.kevin.kevawale.ui.theme.Dimens
@@ -97,6 +101,10 @@ private fun toastText(m: ToastMessage): String =
         ToastMessage.Famine -> stringResource(Res.string.toast_famine)
         ToastMessage.Stalled -> stringResource(Res.string.toast_stalled)
         ToastMessage.MustFeed -> stringResource(Res.string.toast_must_feed)
+        ToastMessage.NotYourPit -> stringResource(Res.string.toast_not_your_pit)
+        ToastMessage.EmptyPit -> stringResource(Res.string.toast_empty_pit)
+        ToastMessage.NotYourTurn -> stringResource(Res.string.toast_not_your_turn)
+        ToastMessage.FollowCoach -> stringResource(Res.string.toast_follow_coach)
         is ToastMessage.Lesson -> m.text
     }
 

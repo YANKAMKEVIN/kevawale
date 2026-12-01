@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.kevin.kevawale.domain.ai.AiLevels
 import dev.kevin.kevawale.domain.campaign.Masters
+import dev.kevin.kevawale.domain.coach.Coach
+import dev.kevin.kevawale.domain.coach.CoachTip
+import dev.kevin.kevawale.domain.coach.CoachTopic
 import dev.kevin.kevawale.domain.match.Match
 import dev.kevin.kevawale.domain.model.AiProfile
 import dev.kevin.kevawale.domain.model.AnimSpeed
@@ -15,13 +18,13 @@ import dev.kevin.kevawale.domain.model.Player
 import dev.kevin.kevawale.domain.rules.Awale
 import dev.kevin.kevawale.domain.usecase.ChooseAiMoveUseCase
 import dev.kevin.kevawale.domain.usecase.GetHintUseCase
-import dev.kevin.kevawale.domain.usecase.MatchSummary
+import dev.kevin.kevawale.domain.usecase.MarkTutorialSeenUseCase
 import dev.kevin.kevawale.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevawale.domain.usecase.RecordMatchResultUseCase
+import dev.kevin.kevawale.domain.usecase.RecordVictoryUseCase
 import dev.kevin.kevawale.domain.usecase.ResumeMatchUseCase
 import dev.kevin.kevawale.domain.usecase.SaveCurrentMatchUseCase
 import dev.kevin.kevawale.presentation.AppConfig
-import dev.kevin.kevawale.presentation.board.SeedEvent
 import dev.kevin.kevawale.presentation.board.Timing
 import dev.kevin.kevawale.presentation.feedback.GameFeedback
 import dev.kevin.kevawale.presentation.navigation.AppNavigator
@@ -53,10 +56,17 @@ class GameDeps(
     val observeProgress: ObserveProgressUseCase,
     val saveCurrent: SaveCurrentMatchUseCase,
     val resume: ResumeMatchUseCase,
-    val record: RecordMatchResultUseCase,
     val chooseAiMove: ChooseAiMoveUseCase,
     val hint: GetHintUseCase,
     val feedback: GameFeedback,
+    val extras: GameExtras,
+)
+
+/** Ce que la partie laisse derrière elle : résultat au palmarès, victoires qui font monter le rang, première partie entamée. */
+class GameExtras(
+    val record: RecordMatchResultUseCase,
+    val recordVictory: RecordVictoryUseCase,
+    val markTutorialSeen: MarkTutorialSeenUseCase,
 )
 
 /**
@@ -75,6 +85,14 @@ class GameViewModel(
     private var pendingAnimation: Pair<Long, CompletableDeferred<Unit>>? = null
     private var turnJob: Job? = null
 
+    /** Première partie guidée : leçons déjà apprises et leçon en cours. */
+    private val coaching =
+        launch is GameLaunch.FirstGame ||
+            // Première partie quittée avant le premier coup, puis reprise : les leçons reprennent avec elle.
+            (launch is GameLaunch.Resume && !deps.observeProgress().value.tutorialSeen && match.plies == 0)
+    private var learned = emptySet<CoachTopic>()
+    private var tip: CoachTip? = null
+
     private val _state = MutableStateFlow(initialState())
     val state: StateFlow<GameUiState> = _state.asStateFlow()
 
@@ -91,8 +109,9 @@ class GameViewModel(
     fun onEvent(event: GameEvent) {
         when (event) {
             is GameEvent.PitTapped -> humanMove(event.pit)
+            is GameEvent.BlockedPitTapped -> explainBlocked(event.pit)
             is GameEvent.AnimationFinished -> pendingAnimation?.takeIf { it.first == event.id }?.second?.complete(Unit)
-            is GameEvent.BoardEffect -> effect(event.effect)
+            is GameEvent.BoardEffect -> deps.feedback.board(event.effect)
             GameEvent.UndoClicked -> undo()
             GameEvent.HintClicked -> hint()
             GameEvent.MenuClicked -> setPaused(true)
@@ -115,6 +134,7 @@ class GameViewModel(
             }
             is GameLaunch.Quick -> Match.start(MatchMode.QUICK, launch.starter, level = launch.level)
             GameLaunch.Duo -> Match.start(MatchMode.DUO, Player.SOUTH)
+            GameLaunch.FirstGame -> Match.start(MatchMode.QUICK, Player.SOUTH, level = FIRST_GAME_LEVEL)
             GameLaunch.Resume -> deps.resume() ?: Match.start(MatchMode.DUO, Player.SOUTH)
         }
 
@@ -180,7 +200,15 @@ class GameViewModel(
     private fun refresh(thinking: Player? = null) {
         val st = match.state
         val human = match.isHumanTurn() && !busy
-        val legal = if (human) Awale.legalMoves(st).toSet() else emptySet()
+        tip = if (coaching && human) Coach.tip(st, learned) else null
+        val coachedPit = tip?.pit
+        // Leçon avec un geste : une seule case éclairée, le reste éteint.
+        val legal =
+            when {
+                !human -> emptySet()
+                coachedPit != null -> setOf(coachedPit)
+                else -> Awale.legalMoves(st).toSet()
+            }
         val preview =
             deps
                 .observeProgress()
@@ -188,33 +216,43 @@ class GameViewModel(
         val previews = if (preview) legal.mapNotNull { pit -> Awale.preview(st, pit)?.let { pit to it } }.toMap() else emptyMap()
         _state.update { s ->
             s.copy(
-                players =
-                    s.players.mapIndexed { i, p ->
-                        val active = match.outcome == null && st.turn.index == i
-                        p.copy(
-                            isActive = active,
-                            status =
-                                when {
-                                    thinking?.index == i -> PlayerStatus.THINKING
-                                    active && sides[i].profile == null && human -> PlayerStatus.YOUR_TURN
-                                    else -> PlayerStatus.WAITING
-                                },
-                        )
-                    },
+                players = s.players.mapIndexed { i, p -> seat(p, i, human, thinking) },
                 board =
                     s.board.copy(
                         position = st,
                         legal = legal,
                         previewEnabled = preview,
                         previews = previews,
+                        hint = coachedPit ?: s.board.hint,
+                        spotlight = coachedPit,
                         lastFrom = match.lastResult?.from,
                         lastLanding = match.lastResult?.path?.lastOrNull(),
                     ),
                 canUndo = human && match.canUndo(),
-                canHint = human,
+                canHint = human && coachedPit == null,
                 isBusy = busy,
+                coach = if (coaching) GameCoach.line(tip, learned, human, st.scores[0]) else null,
             )
         }
+    }
+
+    /** La carte d'un joueur : à qui le tour, et ce qu'il fait (joue, réfléchit, attend). */
+    private fun seat(
+        p: PlayerUiState,
+        i: Int,
+        human: Boolean,
+        thinking: Player?,
+    ): PlayerUiState {
+        val active = match.outcome == null && match.state.turn.index == i
+        return p.copy(
+            isActive = active,
+            status =
+                when {
+                    thinking?.index == i -> PlayerStatus.THINKING
+                    active && sides[i].profile == null && human -> PlayerStatus.YOUR_TURN
+                    else -> PlayerStatus.WAITING
+                },
+        )
     }
 
     private fun nextTurn() {
@@ -244,6 +282,11 @@ class GameViewModel(
 
     private fun humanMove(pit: Int) {
         if (busy || !match.isHumanTurn() || !match.canPlay(pit) || _state.value.isPaused) return
+        if (pit !in _state.value.board.legal) return explainBlocked(pit)
+        if (coaching) {
+            learned = Coach.learned(tip, learned)
+            deps.extras.markTutorialSeen()
+        }
         deps.feedback.pick()
         busy = true
         turnJob = viewModelScope.launch { play(pit) }
@@ -272,13 +315,20 @@ class GameViewModel(
         nextTurn()
     }
 
-    private fun effect(e: SeedEvent) {
-        when (e) {
-            is SeedEvent.Drop -> deps.feedback.drop(e.index, e.total)
-            is SeedEvent.Captured -> deps.feedback.capture(e.chain, e.seeds)
-            is SeedEvent.Stored, SeedEvent.Sweep -> deps.feedback.store()
-            SeedEvent.GrandSlam -> Unit
-        }
+    /** Aucun toucher ne reste sans réponse : une case qu'on ne peut pas jouer dit pourquoi. */
+    private fun explainBlocked(pit: Int) {
+        if (_state.value.isPaused || match.outcome != null || pit !in 0 until Awale.PITS) return
+        val st = match.state
+        val message =
+            when {
+                busy || !match.isHumanTurn() -> ToastMessage.NotYourTurn
+                Awale.owner(pit) != st.turn -> ToastMessage.NotYourPit
+                st.pits[pit] == 0 -> ToastMessage.EmptyPit
+                tip?.pit != null -> ToastMessage.FollowCoach
+                else -> ToastMessage.MustFeed
+            }
+        deps.feedback.ui()
+        showToast(message, info = true)
     }
 
     private fun announce(
@@ -360,14 +410,17 @@ class GameViewModel(
     private fun finish(o: Outcome) {
         busy = false
         refresh()
-        val summary = deps.record(match)
+        val summary = deps.extras.record(match)
         val won = o.winner == Player.SOUTH
         if (match.mode == MatchMode.DUO || won) {
             deps.feedback.victory()
         } else if (o.winner != null) {
             deps.feedback.defeat()
         }
-        val result = resultFor(o, summary)
+        val victories = if (won && match.mode != MatchMode.DUO) deps.extras.recordVictory() else null
+        val progress = deps.observeProgress().value
+        val owned = match.masterId?.let { progress.campaign[it]?.stars }.orEmpty()
+        val result = GameResults.build(match, o, summary, sides, victories, owned)
         viewModelScope.launch {
             if (!deps.config.fast) delay(RESULT_DELAY_MS)
             _state.update { it.copy(result = result, isPaused = false) }
@@ -380,44 +433,6 @@ class GameViewModel(
                 }
             }
         }
-    }
-
-    private fun resultFor(
-        o: Outcome,
-        summary: MatchSummary,
-    ): ResultUiState {
-        val master = Masters.byId(match.masterId)?.takeIf { match.mode == MatchMode.CAMPAIGN }
-        val won = o.winner == Player.SOUTH
-        val update = summary.campaign
-        val kind =
-            when {
-                o.winner == null -> ResultKind.DRAW
-                match.mode == MatchMode.DUO -> ResultKind.DUO_WIN
-                won -> ResultKind.VICTORY
-                else -> ResultKind.DEFEAT
-            }
-        val hasNextMaster = master != null && won && Masters.ALL.getOrNull(master.index) != null
-        return ResultUiState(
-            kind = kind,
-            winner = o.winner?.let { sides[it.index].label },
-            scores = summary.scores,
-            names = sides.map { it.label },
-            reason = o.reason,
-            opponent = sides[1].takeIf { match.mode != MatchMode.DUO }?.let { OpponentUiState(it.label, it.portrait, it.accent) },
-            stars =
-                if (master != null &&
-                    update != null
-                ) {
-                    master.stars.mapIndexed { i, g -> StarUiState(g, update.stars[i], update.newStars[i]) }
-                } else {
-                    null
-                },
-            quote = master?.let { if (won) it.onWin else it.onLose },
-            unlockedPlace = update?.unlocked?.place,
-            hasNext = update?.completed == true || hasNextMaster,
-            nextIsEnding = update?.completed == true,
-            celebrate = won || kind == ResultKind.DUO_WIN,
-        )
     }
 
     private fun next() {
@@ -446,6 +461,7 @@ class GameViewModel(
         private const val STAR_DELAY_MS = 260L
         private const val AI_SEED = 1000L
         private const val AI_SEED_STEP = 7919L
+        private const val FIRST_GAME_LEVEL = 1
 
         /** Tirage au sort de qui commence (partie rapide, « au hasard »). */
         fun randomStarter(random: Random = Random.Default): Player = if (random.nextBoolean()) Player.SOUTH else Player.NORTH
