@@ -15,7 +15,7 @@ class CoachTest {
     ) = GameState(south + north, listOf(0, 48 - south.sum() - north.sum()), Player.SOUTH, 0, 4)
 
     @Test
-    fun `la premiere lecon designe une seule case a semer, au milieu`() {
+    fun `la premiere lecon designe une seule case a semer et au milieu`() {
         val tip = Coach.tip(Awale.initialState(), emptySet())
         assertEquals(CoachTopic.SOW, tip?.topic)
         assertTrue(tip?.pit in listOf(2, 3))
@@ -31,7 +31,7 @@ class CoachTest {
     }
 
     @Test
-    fun `sans prise possible, le but du jeu est rappele une fois puis le guide se tait`() {
+    fun `sans prise possible et le but du jeu est rappele une fois puis le guide se tait`() {
         val start = Awale.initialState()
         assertEquals(CoachTip(CoachTopic.GOAL, null), Coach.tip(start, setOf(CoachTopic.SOW)))
         assertNull(Coach.tip(start, setOf(CoachTopic.SOW, CoachTopic.GOAL)))

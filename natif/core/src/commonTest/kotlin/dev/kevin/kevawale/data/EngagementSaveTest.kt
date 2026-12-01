@@ -68,7 +68,7 @@ class EngagementSaveTest {
     }
 
     @Test
-    fun `trouver le coup du jour prolonge la serie, le rater compte une tentative`() {
+    fun `trouver le coup du jour prolonge la serie et le rater compte une tentative`() {
         val repo = FakeEngagementRepository()
         val clock = { day }
         val puzzle = GetDailyPuzzleUseCase(clock)()

@@ -73,7 +73,7 @@ class PraiseTest {
     }
 
     @Test
-    fun `la prochaine recompense est une etoile, puis un rang, puis un niveau plus fort`() {
+    fun `la prochaine recompense est une etoile puis puis un rang puis puis un niveau plus fort`() {
         val goals = listOf(StarGoal.Win, StarGoal.Margin(8), StarGoal.Pure)
         val campaign = Match.start(MatchMode.CAMPAIGN, Player.SOUTH, "ngo")
         assertEquals(NextReward.Star(StarGoal.Margin(8)), Praise.nextReward(campaign, goals, listOf(true, false, false), 1))
