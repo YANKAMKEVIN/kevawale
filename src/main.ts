@@ -11,7 +11,7 @@ import { AiClient } from './ai/client';
 import { audio } from './audio/audio';
 import { MASTERS, MASTER_BY_ID } from './campaign/masters';
 import type { Master } from './campaign/masters';
-import { recordCampaign, recordQuick, totalStars } from './campaign/progress';
+import { isNewcomer, recordCampaign, recordQuick, totalStars } from './campaign/progress';
 import type { CampaignUpdate } from './campaign/progress';
 import { legalMoves } from './core/rules';
 import type { Outcome, Player } from './core/rules';
@@ -82,6 +82,7 @@ function home(): void {
     titleScreen(
       {
         resume,
+        first: isNewcomer(save) ? () => startCampaign(MASTERS[0] as Master) : null,
         campaign: () => show(campaignMap(save, (m) => intro(m), home)),
         quick: () => show(quickSetup(save, (lvl, starter) => startQuick(lvl, starter), home)),
         duo: () => startDuo(),

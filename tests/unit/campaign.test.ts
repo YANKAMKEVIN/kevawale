@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { goalMet, goalText, isUnlocked, MASTERS, starsFor } from '../../src/campaign/masters';
 import type { GameReport } from '../../src/campaign/masters';
-import { campaignComplete, recordCampaign, recordQuick, totalStars, unlockedMasters } from '../../src/campaign/progress';
+import { campaignComplete, isNewcomer, recordCampaign, recordQuick, totalStars, unlockedMasters } from '../../src/campaign/progress';
 import { defaultSave } from '../../src/save/store';
 import { Session } from '../../src/game/session';
 import { search } from '../../src/ai/search';
@@ -42,6 +42,20 @@ describe('Maîtres', () => {
 });
 
 describe('progression', () => {
+  it('premier lancement : nouveau venu tant qu’aucune partie n’est jouée ni en cours', () => {
+    const fresh = defaultSave();
+    expect(isNewcomer(fresh)).toBe(true);
+    const played = defaultSave();
+    recordQuick(played, 1, 0);
+    expect(isNewcomer(played)).toBe(false);
+    const master = defaultSave();
+    recordCampaign(master, 'ngo', { ...win(20, 26), won: false });
+    expect(isNewcomer(master)).toBe(false);
+    const inGame = defaultSave();
+    inGame.current = new Session({ mode: 'duo', starter: 0 }).toSaved();
+    expect(isNewcomer(inGame)).toBe(false);
+  });
+
   it('une victoire débloque le Maître suivant et cumule les étoiles', () => {
     const save = defaultSave();
     expect(unlockedMasters(save).map((m) => m.id)).toEqual(['ngo']);

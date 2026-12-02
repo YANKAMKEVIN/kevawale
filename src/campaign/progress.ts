@@ -10,6 +10,11 @@ export function totalStars(save: SaveData): number {
   return Object.values(save.campaign).reduce((n, r) => n + r.stars.filter(Boolean).length, 0);
 }
 
+/** Tout premier lancement : ni partie en cours, ni partie jouée. « Jouer » mène alors droit au premier Maître. */
+export function isNewcomer(save: SaveData): boolean {
+  return !save.current && Object.keys(save.campaign).length === 0 && Object.keys(save.quick).length === 0;
+}
+
 export function unlockedMasters(save: SaveData): Master[] {
   const beaten = beatenSet(save);
   return MASTERS.filter((m) => isUnlocked(m.index, beaten));

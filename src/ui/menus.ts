@@ -15,6 +15,8 @@ export function header(title: string, sub: string | null, onBack: () => void): H
 
 export interface TitleActions {
   resume: (() => void) | null;
+  /** Premier lancement : un seul toucher pour jouer contre le premier Maître. */
+  first: (() => void) | null;
   campaign: () => void;
   quick: () => void;
   duo: () => void;
@@ -33,7 +35,8 @@ export function titleScreen(a: TitleActions, version: string, stars: number): HT
       'nav.menu',
       {},
       a.resume ? h('button.btn.primary', { onclick: a.resume, 'data-action': 'reprendre' }, 'Reprendre la partie') : null,
-      h('button.btn', { class: a.resume ? undefined : 'primary', onclick: a.campaign, 'data-action': 'campagne' }, stars > 0 ? `La Route des Maîtres · ${stars} ★` : 'La Route des Maîtres'),
+      a.first && !a.resume ? h('button.btn.primary', { onclick: a.first, 'data-action': 'premiere-partie' }, 'Jouer') : null,
+      h('button.btn', { class: a.resume || a.first ? undefined : 'primary', onclick: a.campaign, 'data-action': 'campagne' }, stars > 0 ? `La Route des Maîtres · ${stars} ★` : 'La Route des Maîtres'),
       h('button.btn', { onclick: a.quick, 'data-action': 'rapide' }, 'Partie rapide'),
       h('button.btn', { onclick: a.duo, 'data-action': 'duo' }, 'Deux joueurs'),
       h('div', { style: 'display:flex;gap:12px' }, h('button.btn.ghost', { style: 'flex:1', onclick: a.rules, 'data-action': 'regles' }, 'Règles'), h('button.btn.ghost', { style: 'flex:1', onclick: a.settings, 'data-action': 'reglages' }, 'Réglages')),
