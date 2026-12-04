@@ -12,7 +12,6 @@ import dev.kevin.kevawale.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevawale.presentation.AppConfig
 import dev.kevin.kevawale.presentation.navigation.AppNavigator
 import dev.kevin.kevawale.presentation.navigation.GameLaunch
-import dev.kevin.kevawale.presentation.navigation.GameStartGuard
 import dev.kevin.kevawale.presentation.navigation.Route
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,18 +30,12 @@ class TitleViewModel(
     private val navigator: AppNavigator,
     private val config: AppConfig,
 ) : ViewModel() {
-    private val guard =
-        GameStartGuard(
-            hasSavedGame = { deps.observeProgress().value.current != null },
-            start = { navigator.open(Route.Game(it)) },
-        )
-
     val state: StateFlow<TitleUiState> =
-        combine(deps.observeProgress(), deps.observeEngagement(), guard.pending, ::toUiState)
+        combine(deps.observeProgress(), deps.observeEngagement(), ::toUiState)
             .stateIn(
                 viewModelScope,
                 SharingStarted.Eagerly,
-                toUiState(deps.observeProgress().value, deps.observeEngagement().value, null),
+                toUiState(deps.observeProgress().value, deps.observeEngagement().value),
             )
 
     fun onEvent(event: TitleEvent) {
@@ -51,12 +44,10 @@ class TitleViewModel(
             TitleEvent.ResumeClicked -> navigator.open(Route.Game(GameLaunch.Resume))
             TitleEvent.CampaignClicked -> navigator.open(Route.Campaign)
             TitleEvent.QuickClicked -> navigator.open(Route.Quick)
-            TitleEvent.DuoClicked -> guard.request(GameLaunch.Duo)
+            TitleEvent.DuoClicked -> navigator.open(Route.TwoPlayers)
             TitleEvent.DailyClicked -> navigator.open(Route.Daily)
             TitleEvent.RulesClicked -> navigator.open(Route.Rules)
             TitleEvent.SettingsClicked -> navigator.open(Route.Settings)
-            TitleEvent.ReplaceConfirmed -> guard.confirm()
-            TitleEvent.ReplaceDismissed -> guard.dismiss()
         }
     }
 
@@ -82,7 +73,6 @@ class TitleViewModel(
     private fun toUiState(
         p: Progress,
         e: Engagement,
-        pending: GameLaunch?,
     ): TitleUiState {
         val daily = deps.dailyStatus(e)
         return TitleUiState(
@@ -90,7 +80,6 @@ class TitleViewModel(
             canResume = p.current != null,
             stars = Campaign.totalStars(p),
             version = config.version,
-            isReplaceConfirmVisible = pending != null,
             daily = DailyUiSummary(daily.number, daily.streak, daily.doneToday, daily.nextMilestone),
             rank = Ranks.of(e.victories),
         )

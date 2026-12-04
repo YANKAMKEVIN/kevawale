@@ -8,6 +8,7 @@ import dev.kevin.kevawale.domain.model.GameSettings
 import dev.kevin.kevawale.domain.model.MatchMode
 import dev.kevin.kevawale.domain.model.Player
 import dev.kevin.kevawale.domain.model.Progress
+import dev.kevin.kevawale.domain.online.WireCodec
 import dev.kevin.kevawale.domain.repository.EngagementRepository
 import dev.kevin.kevawale.domain.repository.ProgressRepository
 import kotlinx.coroutines.flow.StateFlow
@@ -95,4 +96,11 @@ class ResetProgressUseCase(
         repo.reset()
         engagement.reset()
     }
+}
+
+/** Retient le nom que ce joueur donne à ses amis en ligne. */
+class SetPlayerNameUseCase(
+    private val repo: ProgressRepository,
+) {
+    operator fun invoke(name: String): Boolean = repo.update { it.copy(playerName = WireCodec.cleanName(name)) }
 }

@@ -1,5 +1,6 @@
 package dev.kevin.kevawale.presentation
 
+import dev.kevin.kevawale.data.online.UnavailableRooms
 import dev.kevin.kevawale.domain.engagement.DayClock
 import dev.kevin.kevawale.domain.model.Engagement
 import dev.kevin.kevawale.domain.model.Progress
@@ -8,12 +9,17 @@ import dev.kevin.kevawale.domain.repository.ProgressRepository
 import dev.kevin.kevawale.domain.usecase.GetDailyStatusUseCase
 import dev.kevin.kevawale.domain.usecase.ObserveEngagementUseCase
 import dev.kevin.kevawale.domain.usecase.ObserveProgressUseCase
+import dev.kevin.kevawale.domain.usecase.SetPlayerNameUseCase
 import dev.kevin.kevawale.presentation.feedback.GameFeedback
 import dev.kevin.kevawale.presentation.navigation.AppNavigator
+import dev.kevin.kevawale.presentation.online.OnlineRoom
+import dev.kevin.kevawale.presentation.online.TwoPlayersDeps
+import dev.kevin.kevawale.presentation.online.TwoPlayersViewModel
 import dev.kevin.kevawale.presentation.title.TitleDeps
 import dev.kevin.kevawale.presentation.title.TitleViewModel
 import dev.kevin.kit.ui.Haptics
 import dev.kevin.kit.ui.SoundPlayer
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,6 +83,12 @@ fun titleViewModel(
         nav,
         config,
     )
+
+fun twoPlayersViewModel(
+    repo: ProgressRepository,
+    nav: AppNavigator,
+    room: OnlineRoom = OnlineRoom(UnavailableRooms, CoroutineScope(Dispatchers.Main)),
+): TwoPlayersViewModel = TwoPlayersViewModel(TwoPlayersDeps(ObserveProgressUseCase(repo), SetPlayerNameUseCase(repo), room, nav))
 
 class RecordingSounds : SoundPlayer {
     val played = mutableListOf<String>()

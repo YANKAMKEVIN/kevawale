@@ -59,11 +59,12 @@ class SaveConformanceTest {
     }
 
     @Test
-    fun `le bilan en ligne survit a l'aller-retour et une partie en ligne ne se reprend pas`() {
+    fun `le nom et le bilan en ligne survivent a l'aller-retour et une partie en ligne ne se reprend pas`() {
         val online = Match.start(MatchMode.ONLINE, Player.SOUTH).apply(0).toSaved()
-        val p = Progress(online = Tally(wins = 3, losses = 1, draws = 2), current = online)
+        val p = Progress(playerName = "Kévin", online = Tally(wins = 3, losses = 1, draws = 2), current = online)
         val back = save.decode(VersionedSave.envelope(ProgressFormat.encode(p)))
         assertEquals(Tally(wins = 3, losses = 1, draws = 2), back?.online)
         assertNull(back?.current)
+        assertEquals("Kévin", back?.playerName)
     }
 }

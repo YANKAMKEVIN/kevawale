@@ -4,29 +4,40 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.kevin.kevawale.data.online.InMemoryRooms
+import dev.kevin.kevawale.data.online.UnavailableRooms
 import dev.kevin.kevawale.di.appModules
 import dev.kevin.kevawale.domain.engagement.DailyPuzzles
 import dev.kevin.kevawale.domain.engagement.DayClock
+import dev.kevin.kevawale.domain.model.Player
+import dev.kevin.kevawale.domain.online.RoomTransport
 import dev.kevin.kevawale.domain.repository.ProgressRepository
 import dev.kevin.kevawale.presentation.AppConfig
+import dev.kevin.kevawale.presentation.online.OnlineRoom
+import dev.kevin.kevawale.presentation.online.RoomPhase
 import dev.kevin.kit.save.MemoryStore
 import dev.kevin.kit.ui.NoHaptics
 import dev.kevin.kit.ui.NoSounds
 import dev.kevin.kit.ui.PlatformServices
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -53,13 +64,17 @@ class AppJourneyTest {
     fun start() = startApp(skipIntro = true)
 
     /** Lance le jeu sur une sauvegarde vierge, à une date fixe (le coup du jour est donc connu). */
-    private fun startApp(skipIntro: Boolean) {
+    private fun startApp(
+        skipIntro: Boolean,
+        rooms: RoomTransport = UnavailableRooms,
+    ) {
         stopKoin()
         startKoin {
             modules(
                 appModules(
                     PlatformServices(MemoryStore(), NoHaptics, NoSounds, edgeSwipeBack = false),
                     AppConfig(fast = true, aiCap = 1, version = "test", skipIntro = skipIntro),
+                    rooms,
                 ) + module { single<DayClock> { DayClock { DAY } } },
             )
         }
@@ -144,10 +159,14 @@ class AppJourneyTest {
 
             // Une nouvelle partie demande confirmation avant d'effacer celle en cours.
             onNodeWithTag("duo").performClick()
+            waitTag("ecran-a-deux")
+            onNodeWithTag("sur-ce-telephone").performClick()
             waitTag("confirmer-nouvelle-partie")
             onNodeWithTag("garder-partie").performClick()
             waitUntil(timeoutMillis = TIMEOUT) { !exists("confirmer-nouvelle-partie") }
-            assertTrue(exists("ecran-titre"))
+            assertTrue(exists("ecran-a-deux"))
+            onNodeWithTag("retour").performClick()
+            waitTag("ecran-titre")
 
             // Reprise, puis partie jouée jusqu'au bout.
             onNodeWithTag("reprendre").performClick()
@@ -172,6 +191,8 @@ class AppJourneyTest {
             setContent { TestHost { App() } }
             waitTag("ecran-titre")
             onNodeWithTag("duo").performClick()
+            waitTag("sur-ce-telephone")
+            onNodeWithTag("sur-ce-telephone").performClick()
             waitTag("ecran-partie")
             playUntilResult(0..11)
             assertEquals(
@@ -182,6 +203,62 @@ class AppJourneyTest {
                     .progress.value.duo,
             )
         }
+
+    @Test
+    fun `en ligne - creer un salon, l'ami le rejoint, la partie se joue et la revanche est proposee`() {
+        val rooms = InMemoryRooms()
+        startApp(skipIntro = true, rooms = rooms)
+        runComposeUiTest(testTimeout = TEST_TIMEOUT) {
+            setContent { TestHost { App() } }
+            waitTag("ecran-titre")
+            onNodeWithTag("duo").performClick()
+            waitTag("creer-salon")
+            onNodeWithTag("nom").performTextInput("Kévin")
+            onNodeWithTag("creer-salon").performClick()
+            waitTag("code-salon")
+            val code =
+                onNodeWithTag("code-salon")
+                    .fetchSemanticsNode()
+                    .config[SemanticsProperties.Text]
+                    .joinToString("")
+                    .filter { it != ' ' }
+
+            // L'ami, sur « son » téléphone : un salon de plus sur le même service en mémoire.
+            val friend = OnlineRoom(rooms, CoroutineScope(Dispatchers.Main))
+            runOnUiThread { friend.join(code, "Awa") }
+            waitTag("ecran-partie")
+            waitUntil(timeoutMillis = TIMEOUT) { onAllNodes(hasText("Awa")).fetchSemanticsNodes().isNotEmpty() }
+
+            var moves = 0
+            while (!exists("resultat") && moves < MAX_MOVES) {
+                waitUntil(timeoutMillis = TIMEOUT) { exists("resultat") || (0..5).any { playable(it) } || friendCanPlay(friend) }
+                if (playOne(0..5) || runOnUiThread { (0..5).any { friend.play(it) } }) moves++
+                waitForIdle()
+            }
+            waitTag("resultat")
+            onNodeWithTag("rejouer").performClick()
+            waitTag("revanche-attente")
+            assertTrue(friend.state.value.opponentWantsRematch)
+            onNodeWithTag("menu-principal").performClick()
+            waitTag("ecran-titre")
+            waitUntil(timeoutMillis = TIMEOUT) { friend.state.value.opponentLeft }
+            assertEquals(
+                1,
+                GlobalContext
+                    .get()
+                    .get<ProgressRepository>()
+                    .progress.value.online
+                    .let { it.wins + it.losses + it.draws },
+            )
+        }
+    }
+
+    /** L'ami a-t-il un coup à jouer (c'est son tour, partie en cours) ? */
+    private fun friendCanPlay(friend: OnlineRoom): Boolean {
+        val s = friend.state.value
+        val turn = if (s.moves.size % 2 == 0) s.starter else s.starter.other
+        return s.phase == RoomPhase.PLAYING && turn == Player.SOUTH && !s.opponentResigned
+    }
 
     @Test
     fun `premier lancement - on joue tout de suite et les regles s'apprennent en jouant`() {

@@ -36,6 +36,11 @@ sealed interface PlayerLabel {
         val id: Int,
         val count: Int,
     ) : PlayerLabel
+
+    /** L'ami en ligne, sur son propre téléphone. */
+    data class Friend(
+        val name: String,
+    ) : PlayerLabel
 }
 
 data class PlayerUiState(
@@ -184,7 +189,21 @@ data class GameUiState(
     /** Mode rapide (parcours automatisés) : animations instantanées. */
     val fast: Boolean = false,
     val coach: CoachUiState? = null,
+    /** Partie en ligne : où en est l'ami (présent, revanche demandée…). */
+    val online: OnlineUiState? = null,
 )
+
+/** Ce que l'écran de jeu montre du salon pendant une partie en ligne. */
+data class OnlineUiState(
+    val opponentPresent: Boolean = true,
+    val connected: Boolean = true,
+    val opponentLeft: Boolean = false,
+    val iWantRematch: Boolean = false,
+    val opponentWantsRematch: Boolean = false,
+) {
+    /** L'ami ne peut pas jouer en ce moment (réseau coupé d'un côté ou de l'autre). */
+    val isInterrupted: Boolean get() = !connected || !opponentPresent || opponentLeft
+}
 
 sealed interface GameEvent {
     data class PitTapped(

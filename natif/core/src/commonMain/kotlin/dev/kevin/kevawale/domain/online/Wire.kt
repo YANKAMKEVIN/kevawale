@@ -66,14 +66,14 @@ sealed interface Wire {
 object WireCodec {
     const val VERSION = "kev1"
     private const val SEP = '|'
-    private const val MAX_NAME = 24
+    const val MAX_NAME = 24
     private const val MAX_MOVES = 400
 
     fun encode(w: Wire): String = (listOf(VERSION) + fields(w)).joinToString("$SEP")
 
     private fun fields(w: Wire): List<String> =
         when (w) {
-            is Wire.Hello -> listOf("hello", w.role.code, clean(w.name))
+            is Wire.Hello -> listOf("hello", w.role.code, cleanName(w.name))
             is Wire.Sync ->
                 listOf(
                     "sync",
@@ -139,7 +139,8 @@ object WireCodec {
                 .also { require(it.size <= MAX_MOVES) }
         }
 
-    private fun clean(name: String): String = name.filter { it != SEP && !it.isISOControl() }.trim().take(MAX_NAME)
+    /** Un nom tel qu'il peut circuler et s'afficher : sans caractères de contrôle ni séparateur, 24 caractères au plus. */
+    fun cleanName(name: String): String = name.filter { it != SEP && !it.isISOControl() }.trim().take(MAX_NAME)
 
     private const val PITS = 12
 }

@@ -17,6 +17,8 @@ import dev.kevin.kevawale.resources.player_duo_north_status_portrait
 import dev.kevin.kevawale.resources.player_duo_south
 import dev.kevin.kevawale.resources.player_duo_south_status
 import dev.kevin.kevawale.resources.player_duo_south_status_portrait
+import dev.kevin.kevawale.resources.player_friend
+import dev.kevin.kevawale.resources.player_friend_status
 import dev.kevin.kevawale.resources.player_level_status
 import dev.kevin.kevawale.resources.player_me
 import dev.kevin.kevawale.resources.player_me_status
@@ -47,6 +49,7 @@ fun playerName(label: PlayerLabel): String =
         PlayerLabel.DuoNorth -> stringResource(Res.string.player_duo_north)
         is PlayerLabel.Master -> label.name
         is PlayerLabel.Level -> label.name
+        is PlayerLabel.Friend -> label.name.ifBlank { stringResource(Res.string.player_friend) }
     }
 
 /**
@@ -66,6 +69,7 @@ fun playerSubtitle(
             stringResource(if (boardPortrait) Res.string.player_duo_north_status_portrait else Res.string.player_duo_north_status)
         is PlayerLabel.Master -> label.title
         is PlayerLabel.Level -> stringResource(Res.string.player_level_status, label.id, label.count)
+        is PlayerLabel.Friend -> stringResource(Res.string.player_friend_status)
     }
 
 /** Grenier d'un joueur pour le lecteur d'écran, accordé au nombre de graines. */

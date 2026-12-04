@@ -24,6 +24,7 @@ import dev.kevin.kevawale.presentation.ending.EndingViewModel
 import dev.kevin.kevawale.presentation.navigation.AppNavigator
 import dev.kevin.kevawale.presentation.navigation.GameLaunch
 import dev.kevin.kevawale.presentation.navigation.Route
+import dev.kevin.kevawale.presentation.online.TwoPlayersEvent
 import dev.kevin.kevawale.presentation.quick.QuickSetupEvent
 import dev.kevin.kevawale.presentation.quick.QuickSetupViewModel
 import dev.kevin.kevawale.presentation.quick.StarterChoice
@@ -70,7 +71,7 @@ class MenuViewModelsTest {
                 mapOf(
                     TitleEvent.CampaignClicked to Route.Campaign,
                     TitleEvent.QuickClicked to Route.Quick,
-                    TitleEvent.DuoClicked to Route.Game(GameLaunch.Duo),
+                    TitleEvent.DuoClicked to Route.TwoPlayers,
                     TitleEvent.RulesClicked to Route.Rules,
                     TitleEvent.SettingsClicked to Route.Settings,
                 )
@@ -206,19 +207,19 @@ class MenuViewModelsTest {
             val repo = FakeProgressRepository(Progress(current = saved))
             val observe = ObserveProgressUseCase(repo)
 
-            // Titre : le duo attend la confirmation ; « garder ma partie » ne lance rien.
-            val nav = AppNavigator()
-            val title = titleViewModel(repo, nav)
-            title.onEvent(TitleEvent.DuoClicked)
-            assertEquals(Route.Title, nav.current)
-            assertTrue(title.state.value.isReplaceConfirmVisible)
-            title.onEvent(TitleEvent.ReplaceDismissed)
-            assertFalse(title.state.value.isReplaceConfirmVisible)
-            assertEquals(Route.Title, nav.current)
-            title.onEvent(TitleEvent.DuoClicked)
-            title.onEvent(TitleEvent.ReplaceConfirmed)
+            // À deux, sur ce téléphone : le duo attend la confirmation ; « garder ma partie » ne lance rien.
+            val nav = AppNavigator().apply { open(Route.TwoPlayers) }
+            val two = twoPlayersViewModel(repo, nav)
+            two.onEvent(TwoPlayersEvent.LocalClicked)
+            assertEquals(Route.TwoPlayers, nav.current)
+            assertTrue(two.state.value.isReplaceConfirmVisible)
+            two.onEvent(TwoPlayersEvent.ReplaceDismissed)
+            assertFalse(two.state.value.isReplaceConfirmVisible)
+            assertEquals(Route.TwoPlayers, nav.current)
+            two.onEvent(TwoPlayersEvent.LocalClicked)
+            two.onEvent(TwoPlayersEvent.ReplaceConfirmed)
             assertEquals(Route.Game(GameLaunch.Duo), nav.current)
-            assertFalse(title.state.value.isReplaceConfirmVisible)
+            assertFalse(two.state.value.isReplaceConfirmVisible)
 
             // Partie rapide.
             val quickNav = AppNavigator().apply { open(Route.Quick) }

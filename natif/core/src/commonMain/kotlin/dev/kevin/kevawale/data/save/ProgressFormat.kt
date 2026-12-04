@@ -10,6 +10,7 @@ import dev.kevin.kevawale.domain.model.Player
 import dev.kevin.kevawale.domain.model.Progress
 import dev.kevin.kevawale.domain.model.SavedMatch
 import dev.kevin.kevawale.domain.model.Tally
+import dev.kevin.kevawale.domain.online.WireCodec
 import dev.kevin.kit.save.Lenient
 import dev.kevin.kit.save.SaveFormat
 import kotlinx.serialization.json.JsonArray
@@ -88,6 +89,7 @@ object ProgressFormat : SaveFormat<Progress> {
             campaign = campaign,
             quick = quick,
             duo = Lenient.int(raw["duo"], 0, BIG, 0),
+            playerName = WireCodec.cleanName(Lenient.string(raw["playerName"]).orEmpty()),
             online = tally(raw["online"]),
             settings = settings(raw["settings"]),
             tutorialSeen = Lenient.isTrue(raw["tutorialSeen"]),
@@ -178,6 +180,7 @@ object ProgressFormat : SaveFormat<Progress> {
             }
             put("duo", p.duo)
             // Champ propre au natif (le jeu web n'a pas de partie en ligne) : absent tant qu'il est vide.
+            if (p.playerName.isNotEmpty()) put("playerName", p.playerName)
             if (p.online != Tally()) {
                 putJsonObject("online") {
                     put("wins", p.online.wins)

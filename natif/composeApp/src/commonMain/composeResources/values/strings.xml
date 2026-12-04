@@ -248,4 +248,41 @@
         <item quantity="one">Ton grenier : %1$d graine</item>
         <item quantity="other">Ton grenier : %1$d graines</item>
     </plurals>
+
+    <!-- À deux : sur ce téléphone ou en ligne -->
+    <string name="two_title">À deux</string>
+    <string name="two_subtitle">Sur un seul téléphone, ou chacun sur le sien</string>
+    <string name="two_local">Sur ce téléphone</string>
+    <string name="two_local_blurb">Passez-vous le téléphone, chacun son tour.</string>
+    <string name="two_create">Créer un salon</string>
+    <string name="two_create_blurb">Tu reçois un code à donner à ton ami. Chacun joue sur son téléphone.</string>
+    <string name="two_join">Rejoindre un salon</string>
+    <string name="two_join_blurb">Entre le code que ton ami t’a donné.</string>
+    <string name="two_soon">Bientôt disponible</string>
+    <string name="two_name">Ton nom</string>
+    <string name="two_name_hint">Celui que verra ton ami</string>
+    <string name="two_code_label">Code du salon</string>
+    <string name="two_code_give">Donne ce code à ton ami. La partie commence dès qu’il arrive.</string>
+    <string name="two_code_hint">5 lettres ou chiffres</string>
+    <string name="two_join_go">Rejoindre</string>
+    <string name="two_cancel">Annuler</string>
+    <string name="two_connecting">Ouverture du salon…</string>
+    <string name="two_waiting">En attente de ton ami…</string>
+    <string name="two_looking">Recherche du salon…</string>
+    <string name="two_not_found">Aucun salon ouvert avec ce code. Vérifie-le avec ton ami.</string>
+    <string name="two_failed">Impossible de joindre le service. Vérifie ta connexion.</string>
+    <string name="two_version">Ton ami n’a pas la même version du jeu. Mettez-la à jour tous les deux.</string>
+    <string name="two_offline">Connexion perdue. On se reconnecte…</string>
+
+    <!-- Partie en ligne -->
+    <string name="player_friend">Ton ami</string>
+    <string name="player_friend_status">En ligne</string>
+    <string name="online_offline">Connexion perdue. On se reconnecte…</string>
+    <string name="online_friend_away">%1$s n’est plus en ligne. La partie reprendra à son retour.</string>
+    <string name="online_friend_left">%1$s a quitté le salon.</string>
+    <string name="online_rematch">Revanche</string>
+    <string name="online_rematch_accept">Accepter la revanche</string>
+    <string name="online_rematch_asked">%1$s veut sa revanche !</string>
+    <string name="online_rematch_waiting">Revanche demandée. On attend %1$s…</string>
+    <string name="online_leave">Quitter le salon</string>
 </resources>

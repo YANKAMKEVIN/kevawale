@@ -33,6 +33,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PauseSheet(
     canResign: Boolean,
+    canRestart: Boolean,
     onResume: () -> Unit,
     onRestart: () -> Unit,
     onResign: () -> Unit,
@@ -57,7 +58,7 @@ fun PauseSheet(
             Text(stringResource(Res.string.pause_title), style = KevTheme.type.title)
             val w = Modifier.fillMaxWidth().widthIn(max = Dimens.menuMaxWidth)
             AppButton(stringResource(Res.string.pause_resume), onResume, w.testTag("continuer"), ButtonStyle.PRIMARY)
-            AppButton(stringResource(Res.string.pause_restart), onRestart, w.testTag("recommencer"))
+            if (canRestart) AppButton(stringResource(Res.string.pause_restart), onRestart, w.testTag("recommencer"))
             if (canResign) AppButton(stringResource(Res.string.pause_resign), onResign, w.testTag("abandonner"))
             AppButton(stringResource(Res.string.pause_quit), onQuit, w.testTag("quitter"), ButtonStyle.GHOST)
         }

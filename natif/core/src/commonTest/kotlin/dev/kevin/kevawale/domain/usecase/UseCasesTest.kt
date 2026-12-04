@@ -74,6 +74,12 @@ class UseCasesTest {
     }
 
     @Test
+    fun `retient un nom propre pour jouer en ligne`() {
+        SetPlayerNameUseCase(repo)("  Kévin|\n le Grand Maître de l'awalé  ")
+        assertEquals("Kévin le Grand Maître de", repo.progress.value.playerName)
+    }
+
+    @Test
     fun `reglages - fin vue et remise a zero`() {
         UpdateSettingsUseCase(repo).invoke { it.copy(speed = AnimSpeed.BRISK, haptics = false) }
         assertEquals(AnimSpeed.BRISK, ObserveProgressUseCase(repo)().value.settings.speed)

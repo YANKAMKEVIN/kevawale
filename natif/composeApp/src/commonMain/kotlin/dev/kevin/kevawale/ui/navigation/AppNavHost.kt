@@ -30,6 +30,7 @@ import dev.kevin.kevawale.ui.campaign.MasterIntroScreen
 import dev.kevin.kevawale.ui.daily.DailyScreen
 import dev.kevin.kevawale.ui.ending.EndingScreen
 import dev.kevin.kevawale.ui.game.GameScreen
+import dev.kevin.kevawale.ui.online.TwoPlayersScreen
 import dev.kevin.kevawale.ui.quick.QuickSetupScreen
 import dev.kevin.kevawale.ui.rules.RulesScreen
 import dev.kevin.kevawale.ui.settings.SettingsScreen
@@ -98,6 +99,7 @@ private fun Screen(
         Route.Campaign -> CampaignScreen()
         is Route.MasterIntro -> MasterIntroScreen(r.masterId)
         Route.Quick -> QuickSetupScreen()
+        Route.TwoPlayers -> TwoPlayersScreen()
         Route.Rules -> RulesScreen(onBack = { navigator.back() })
         Route.Settings -> SettingsScreen()
         is Route.Game -> GameScreen(r.launch)
