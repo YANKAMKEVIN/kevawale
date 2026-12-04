@@ -30,6 +30,9 @@ import dev.kevin.kevawale.presentation.feedback.GameFeedback
 import dev.kevin.kevawale.presentation.navigation.AppNavigator
 import dev.kevin.kevawale.presentation.navigation.GameLaunch
 import dev.kevin.kevawale.presentation.navigation.Route
+import dev.kevin.kevawale.presentation.online.OnlineRoom
+import dev.kevin.kevawale.presentation.online.RoomPhase
+import dev.kevin.kevawale.presentation.online.RoomState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -41,13 +44,17 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 import kotlin.time.TimeSource
 
-/** Les deux camps d'une partie : l'étiquette affichée et, pour l'IA, son profil. */
+/** Les deux camps d'une partie : l'étiquette affichée, pour l'IA son profil, et si ce camp joue d'un autre téléphone. */
 data class Side(
     val label: PlayerLabel,
     val portrait: String?,
     val accent: Long,
     val profile: AiProfile?,
-)
+    val remote: Boolean = false,
+) {
+    /** Ce camp joue sur cet écran (ni l'IA, ni l'ami en ligne). */
+    val isLocalHuman: Boolean get() = profile == null && !remote
+}
 
 /** Dépendances du ViewModel de partie (cas d'usage et services), regroupées pour l'injection. */
 class GameDeps(
@@ -67,6 +74,8 @@ class GameExtras(
     val record: RecordMatchResultUseCase,
     val recordVictory: RecordVictoryUseCase,
     val markTutorialSeen: MarkTutorialSeenUseCase,
+    /** Le salon de l'appli (partie en ligne). */
+    val room: OnlineRoom? = null,
 )
 
 /**
@@ -77,6 +86,8 @@ class GameViewModel(
     private val launch: GameLaunch,
     private val deps: GameDeps,
 ) : ViewModel() {
+    private val online: OnlineGame? =
+        (launch as? GameLaunch.Online)?.let { OnlineGame(requireNotNull(deps.extras.room) { "Partie en ligne sans salon" }) }
     private var match: Match = startMatch()
     private val sides: List<Side> = sidesFor(match)
     private var busy = false
@@ -84,6 +95,9 @@ class GameViewModel(
     private var nextId = 1L
     private var pendingAnimation: Pair<Long, CompletableDeferred<Unit>>? = null
     private var turnJob: Job? = null
+
+    /** En ligne : l'écran ne suit plus le salon (il va être remplacé, ou on le quitte). */
+    private var detached = false
 
     /** Première partie guidée : leçons déjà apprises et leçon en cours. */
     private val coaching =
@@ -103,6 +117,7 @@ class GameViewModel(
                 match.masterId,
             )?.takeIf { launch is GameLaunch.Campaign }
             ?.let { showToast(ToastMessage.Lesson(it.lesson), info = true) }
+        online?.let { o -> viewModelScope.launch { o.room.state.collect(::onRoom) } }
         nextTurn()
     }
 
@@ -117,12 +132,16 @@ class GameViewModel(
             GameEvent.MenuClicked -> setPaused(true)
             GameEvent.BackPressed -> back()
             GameEvent.ResumeClicked -> setPaused(false)
-            GameEvent.RestartClicked -> deps.navigator.replace(Route.Game(restartLaunch()))
+            GameEvent.RestartClicked -> if (online == null) deps.navigator.replace(Route.Game(restartLaunch()))
             GameEvent.ResignClicked -> resign()
-            GameEvent.QuitClicked -> deps.navigator.home()
+            GameEvent.QuitClicked, GameEvent.HomeClicked -> {
+                // En ligne, on quitte le salon et l'ami en est prévenu.
+                detached = true
+                online?.room?.leave()
+                deps.navigator.home()
+            }
             GameEvent.NextClicked -> next()
-            GameEvent.AgainClicked -> deps.navigator.replace(Route.Game(restartLaunch()))
-            GameEvent.HomeClicked -> deps.navigator.home()
+            GameEvent.AgainClicked -> again()
         }
     }
 
@@ -136,6 +155,7 @@ class GameViewModel(
             GameLaunch.Duo -> Match.start(MatchMode.DUO, Player.SOUTH)
             GameLaunch.FirstGame -> Match.start(MatchMode.QUICK, Player.SOUTH, level = FIRST_GAME_LEVEL)
             GameLaunch.Resume -> deps.resume() ?: Match.start(MatchMode.DUO, Player.SOUTH)
+            GameLaunch.Online -> requireNotNull(online).startMatch()
         }
 
     private fun restartLaunch(): GameLaunch =
@@ -143,6 +163,7 @@ class GameViewModel(
             MatchMode.CAMPAIGN -> GameLaunch.Campaign(requireNotNull(match.masterId))
             MatchMode.QUICK -> GameLaunch.Quick(match.level, match.starter)
             MatchMode.DUO -> GameLaunch.Duo
+            MatchMode.ONLINE -> GameLaunch.Online
         }
 
     private fun capped(p: AiProfile): AiProfile {
@@ -162,13 +183,14 @@ class GameViewModel(
                 val l = AiLevels.level(m.level)
                 listOf(me, Side(PlayerLabel.Level(l.name, l.id, AiLevels.ALL.size), null, TERRACOTTA, capped(l.profile)))
             }
+            MatchMode.ONLINE -> listOf(me, requireNotNull(online).opponent())
         }
     }
 
     private fun initialState(): GameUiState =
         GameUiState(
             mode = match.mode,
-            players = sides.map { PlayerUiState(it.label, it.portrait, it.accent, it.profile == null, false, PlayerStatus.WAITING) },
+            players = sides.map { PlayerUiState(it.label, it.portrait, it.accent, it.isLocalHuman, false, PlayerStatus.WAITING) },
             board =
                 BoardUiState(
                     match.state,
@@ -179,6 +201,7 @@ class GameViewModel(
                 ),
             canResign = match.mode != MatchMode.DUO,
             fast = deps.config.fast,
+            online = online?.let { it.ui(it.room.state.value) },
         )
 
     private fun timing(): Timing =
@@ -229,7 +252,7 @@ class GameViewModel(
                         lastLanding = match.lastResult?.path?.lastOrNull(),
                     ),
                 canUndo = human && match.canUndo(),
-                canHint = human && coachedPit == null,
+                canHint = human && coachedPit == null && online == null,
                 isBusy = busy,
                 coach = if (coaching) GameCoach.line(tip, learned, human, st.scores[0]) else null,
             )
@@ -249,7 +272,7 @@ class GameViewModel(
             status =
                 when {
                     thinking?.index == i -> PlayerStatus.THINKING
-                    active && sides[i].profile == null && human -> PlayerStatus.YOUR_TURN
+                    active && sides[i].isLocalHuman && human -> PlayerStatus.YOUR_TURN
                     else -> PlayerStatus.WAITING
                 },
         )
@@ -259,9 +282,14 @@ class GameViewModel(
         match.outcome?.let { return finish(it) }
         val st = match.state
         val side = sides[st.turn.index]
-        if (Awale.seedsOnSide(st.pits, st.turn.other) == 0 && !fedWarned && side.profile == null) {
+        if (Awale.seedsOnSide(st.pits, st.turn.other) == 0 && !fedWarned && side.isLocalHuman) {
             fedWarned = true
             showToast(ToastMessage.MustFeed, info = true)
+        }
+        if (side.remote) {
+            refresh()
+            online?.let { onRoom(it.room.state.value) }
+            return
         }
         val profile = side.profile
         if (profile == null) {
@@ -288,8 +316,13 @@ class GameViewModel(
             learned = Coach.learned(tip, learned)
             deps.extras.markTutorialSeen()
         }
-        deps.feedback.pick()
         busy = true
+        // En ligne, le salon doit accepter le coup avant qu'on le joue ici.
+        if (online != null && !online.room.play(pit)) {
+            busy = false
+            return explainBlocked(pit)
+        }
+        deps.feedback.pick()
         turnJob = viewModelScope.launch { play(pit) }
     }
 
@@ -401,6 +434,7 @@ class GameViewModel(
 
     private fun resign() {
         if (match.outcome != null || match.mode == MatchMode.DUO) return
+        online?.room?.resign()
         turnJob?.cancel()
         busy = false
         match = match.resign()
@@ -418,7 +452,9 @@ class GameViewModel(
         } else if (o.winner != null) {
             deps.feedback.defeat()
         }
-        val victories = if (won && match.mode != MatchMode.DUO) deps.extras.recordVictory() else null
+        // Le rang ne compte que les victoires contre l'ordinateur.
+        val againstAi = match.mode == MatchMode.CAMPAIGN || match.mode == MatchMode.QUICK
+        val victories = if (won && againstAi) deps.extras.recordVictory() else null
         val progress = deps.observeProgress().value
         val owned = match.masterId?.let { progress.campaign[it]?.stars }.orEmpty()
         val result = GameResults.build(match, o, summary, sides, victories, owned)
@@ -434,6 +470,35 @@ class GameViewModel(
                 }
             }
         }
+    }
+
+    /** Le salon a changé : présence de l'ami, son coup, son abandon, ou une autre partie. */
+    private fun onRoom(s: RoomState) {
+        val o = online ?: return
+        _state.update { it.copy(online = o.ui(s)) }
+        // Salon fermé (on l'a quitté) : plus rien à rejouer, surtout pas une « nouvelle » partie vide.
+        if (busy || detached || s.phase != RoomPhase.PLAYING) return
+        when (val cue = o.cue(s, match)) {
+            OnlineCue.None -> Unit
+            OnlineCue.Reload -> {
+                detached = true
+                deps.navigator.replace(Route.Game(GameLaunch.Online))
+            }
+            OnlineCue.OpponentResigned -> {
+                match = match.resignedBy(Player.NORTH)
+                finish(requireNotNull(match.outcome))
+            }
+            is OnlineCue.OpponentMove -> {
+                busy = true
+                turnJob = viewModelScope.launch { play(cue.pit) }
+            }
+        }
+    }
+
+    /** Rejouer : en ligne, c'est demander la revanche (la partie suivante part quand l'ami accepte). */
+    private fun again() {
+        val o = online
+        if (o == null) deps.navigator.replace(Route.Game(restartLaunch())) else o.room.askRematch()
     }
 
     private fun next() {

@@ -43,11 +43,17 @@ data class Match(
         return copy(states = states + r.state, moves = moves + pit, results = results + r, outcome = r.outcome)
     }
 
-    fun canUndo(): Boolean = if (mode == MatchMode.DUO) moves.isNotEmpty() else lastHumanIndex() >= 0
+    fun canUndo(): Boolean =
+        when (mode) {
+            MatchMode.DUO -> moves.isNotEmpty()
+            // En ligne, un coup joué est déjà parti chez l'adversaire.
+            MatchMode.ONLINE -> false
+            else -> lastHumanIndex() >= 0
+        }
 
     /** Revient au dernier tour humain (ou au coup précédent en duo). Compte comme une aide. */
     fun undo(): Match? {
-        if (moves.isEmpty()) return null
+        if (!canUndo()) return null
         val target = if (mode == MatchMode.DUO) moves.size - 1 else lastHumanIndex()
         if (target < 0) return null
         return copy(
@@ -66,8 +72,11 @@ data class Match(
     /** L'humain abandonne : victoire de l'adversaire. */
     fun resign(): Match {
         val winner = if (mode == MatchMode.DUO) state.turn.other else Player.NORTH
-        return copy(outcome = Outcome(winner, EndReason.RESIGN))
+        return resignedBy(winner.other)
     }
+
+    /** [loser] abandonne (en ligne, l'adversaire peut abandonner de chez lui). */
+    fun resignedBy(loser: Player): Match = if (outcome != null) this else copy(outcome = Outcome(loser.other, EndReason.RESIGN))
 
     fun toSaved(): SavedMatch = SavedMatch(mode, masterId, level, starter, moves, usedAssist)
 

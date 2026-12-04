@@ -14,6 +14,9 @@ enum class MatchMode(
     CAMPAIGN("campagne"),
     QUICK("rapide"),
     DUO("duo"),
+
+    /** Contre un ami sur son propre téléphone : jamais enregistrée en cours, l'adversaire est à distance. */
+    ONLINE("en-ligne"),
     ;
 
     companion object {
@@ -59,6 +62,10 @@ data class Progress(
     val campaign: Map<String, MasterRecord> = emptyMap(),
     val quick: Map<String, Tally> = emptyMap(),
     val duo: Long = 0,
+    /** Le nom que ce joueur donne à ses amis en ligne (vide tant qu'il n'en a pas choisi). */
+    val playerName: String = "",
+    /** Bilan des parties en ligne, vu de ce téléphone. */
+    val online: Tally = Tally(),
     val settings: GameSettings = GameSettings(),
     val tutorialSeen: Boolean = false,
     val endingSeen: Boolean = false,

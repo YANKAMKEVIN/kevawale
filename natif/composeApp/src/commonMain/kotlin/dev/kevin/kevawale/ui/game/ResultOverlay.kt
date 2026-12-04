@@ -39,12 +39,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import dev.kevin.kevawale.presentation.game.OnlineUiState
 import dev.kevin.kevawale.presentation.game.ResultKind
 import dev.kevin.kevawale.presentation.game.ResultUiState
 import dev.kevin.kevawale.presentation.game.StarUiState
 import dev.kevin.kevawale.resources.Res
 import dev.kevin.kevawale.resources.goal_met
 import dev.kevin.kevawale.resources.goal_missed
+import dev.kevin.kevawale.resources.online_friend_left
+import dev.kevin.kevawale.resources.online_leave
+import dev.kevin.kevawale.resources.online_rematch
+import dev.kevin.kevawale.resources.online_rematch_accept
+import dev.kevin.kevawale.resources.online_rematch_asked
+import dev.kevin.kevawale.resources.online_rematch_waiting
 import dev.kevin.kevawale.resources.result_again
 import dev.kevin.kevawale.resources.result_defeat
 import dev.kevin.kevawale.resources.result_draw
@@ -78,6 +85,7 @@ fun ResultOverlay(
     onAgain: () -> Unit,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
+    online: OnlineUiState? = null,
 ) {
     val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) { appear.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)) }
@@ -116,7 +124,7 @@ fun ResultOverlay(
             ) {
                 ResultDetails(result)
             }
-            Actions(result, onNext, onAgain, onHome)
+            if (online != null) OnlineActions(result, online, onAgain, onHome) else Actions(result, onNext, onAgain, onHome)
         }
     }
 }
@@ -199,6 +207,40 @@ private fun Actions(
         if (result.hasNext) ButtonStyle.NORMAL else ButtonStyle.PRIMARY,
     )
     AppButton(stringResource(Res.string.result_menu), onHome, w.testTag("menu-principal"), ButtonStyle.GHOST)
+}
+
+/** En ligne : la revanche se joue à deux, elle part quand l'ami accepte. */
+@Composable
+private fun OnlineActions(
+    result: ResultUiState,
+    online: OnlineUiState,
+    onAgain: () -> Unit,
+    onHome: () -> Unit,
+) {
+    val w = Modifier.fillMaxWidth().widthIn(max = Dimens.menuMaxWidth)
+    val friend = result.opponent?.let { playerName(it.label) }.orEmpty()
+    when {
+        online.opponentLeft -> Text(stringResource(Res.string.online_friend_left, friend), style = KevTheme.type.bodySmall)
+        online.iWantRematch ->
+            Text(
+                stringResource(Res.string.online_rematch_waiting, friend),
+                style = KevTheme.type.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag("revanche-attente"),
+            )
+        else -> {
+            if (online.opponentWantsRematch) {
+                Text(stringResource(Res.string.online_rematch_asked, friend), style = KevTheme.type.label, textAlign = TextAlign.Center)
+            }
+            AppButton(
+                stringResource(if (online.opponentWantsRematch) Res.string.online_rematch_accept else Res.string.online_rematch),
+                onAgain,
+                w.testTag("rejouer"),
+                ButtonStyle.PRIMARY,
+            )
+        }
+    }
+    AppButton(stringResource(Res.string.online_leave), onHome, w.testTag("menu-principal"), ButtonStyle.GHOST)
 }
 
 @Composable

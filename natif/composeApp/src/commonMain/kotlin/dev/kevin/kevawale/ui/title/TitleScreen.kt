@@ -57,7 +57,6 @@ import dev.kevin.kevawale.ui.components.FloatingSeeds
 import dev.kevin.kevawale.ui.components.ModeButton
 import dev.kevin.kevawale.ui.components.Ornament
 import dev.kevin.kevawale.ui.components.PaintedBackdrop
-import dev.kevin.kevawale.ui.components.ReplaceGameDialog
 import dev.kevin.kevawale.ui.components.ScreenBackground
 import dev.kevin.kevawale.ui.text.rankName
 import dev.kevin.kevawale.ui.theme.Dimens
@@ -129,12 +128,6 @@ fun TitleScreenContent(
                     Footnote(state)
                 }
             }
-        }
-        if (state.isReplaceConfirmVisible) {
-            ReplaceGameDialog(
-                onConfirm = { onEvent(TitleEvent.ReplaceConfirmed) },
-                onDismiss = { onEvent(TitleEvent.ReplaceDismissed) },
-            )
         }
     }
 }

@@ -11,3 +11,7 @@ tools/out/
 *.keystore
 *.jks
 apk/
+
+# Sorties locales du générateur d’images
+art/out/
+art/logs/

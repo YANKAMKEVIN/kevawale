@@ -10,6 +10,7 @@ import dev.kevin.kevawale.domain.model.Player
 import dev.kevin.kevawale.domain.model.Progress
 import dev.kevin.kevawale.domain.model.SavedMatch
 import dev.kevin.kevawale.domain.model.Tally
+import dev.kevin.kevawale.domain.online.WireCodec
 import dev.kevin.kit.save.Lenient
 import dev.kevin.kit.save.SaveFormat
 import kotlinx.serialization.json.JsonArray
@@ -88,6 +89,8 @@ object ProgressFormat : SaveFormat<Progress> {
             campaign = campaign,
             quick = quick,
             duo = Lenient.int(raw["duo"], 0, BIG, 0),
+            playerName = WireCodec.cleanName(Lenient.string(raw["playerName"]).orEmpty()),
+            online = tally(raw["online"]),
             settings = settings(raw["settings"]),
             tutorialSeen = Lenient.isTrue(raw["tutorialSeen"]),
             endingSeen = Lenient.isTrue(raw["endingSeen"]),
@@ -128,6 +131,8 @@ object ProgressFormat : SaveFormat<Progress> {
         val moves = movesRaw.map { m -> Lenient.integer(m)?.takeIf { it in 0..11 }?.toInt() ?: return null }
         val masterId = Lenient.string(g["masterId"])?.takeIf { Masters.byId(it) != null }
         if (mode == MatchMode.CAMPAIGN && masterId == null) return null
+        // Une partie en ligne ne se reprend pas seule : l'adversaire n'est plus là.
+        if (mode == MatchMode.ONLINE) return null
         return SavedMatch(
             mode = mode,
             masterId = masterId,
@@ -174,6 +179,15 @@ object ProgressFormat : SaveFormat<Progress> {
                 }
             }
             put("duo", p.duo)
+            // Champ propre au natif (le jeu web n'a pas de partie en ligne) : absent tant qu'il est vide.
+            if (p.playerName.isNotEmpty()) put("playerName", p.playerName)
+            if (p.online != Tally()) {
+                putJsonObject("online") {
+                    put("wins", p.online.wins)
+                    put("losses", p.online.losses)
+                    put("draws", p.online.draws)
+                }
+            }
             putJsonObject("settings") {
                 num("music", p.settings.music)
                 num("sfx", p.settings.sfx)

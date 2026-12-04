@@ -105,13 +105,17 @@ object Campaign {
         winner: Player?,
     ): Progress {
         val key = level.toString()
-        val t = p.quick[key] ?: Tally()
-        val next =
-            when (winner) {
-                Player.SOUTH -> t.copy(wins = t.wins + 1)
-                Player.NORTH -> t.copy(losses = t.losses + 1)
-                else -> t.copy(draws = t.draws + 1)
-            }
-        return p.copy(quick = p.quick + (key to next))
+        return p.copy(quick = p.quick + (key to tallied(p.quick[key] ?: Tally(), winner)))
     }
+
+    /** Ajoute une partie au bilan, vue de Sud : victoire, défaite ou nulle. */
+    fun tallied(
+        t: Tally,
+        winner: Player?,
+    ): Tally =
+        when (winner) {
+            Player.SOUTH -> t.copy(wins = t.wins + 1)
+            Player.NORTH -> t.copy(losses = t.losses + 1)
+            else -> t.copy(draws = t.draws + 1)
+        }
 }

@@ -15,6 +15,9 @@ sealed interface GameLaunch {
 
     data object Duo : GameLaunch
 
+    /** Contre un ami sur son téléphone : la partie est celle du salon ouvert. */
+    data object Online : GameLaunch
+
     /** Reprend la partie enregistrée. */
     data object Resume : GameLaunch
 
@@ -33,6 +36,9 @@ sealed interface Route {
     ) : Route
 
     data object Quick : Route
+
+    /** « À deux » : sur ce téléphone, ou chacun sur le sien avec un code de salon. */
+    data object TwoPlayers : Route
 
     data object Rules : Route
 
