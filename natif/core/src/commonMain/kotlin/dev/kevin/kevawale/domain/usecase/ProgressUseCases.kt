@@ -8,6 +8,7 @@ import dev.kevin.kevawale.domain.model.GameSettings
 import dev.kevin.kevawale.domain.model.MatchMode
 import dev.kevin.kevawale.domain.model.Player
 import dev.kevin.kevawale.domain.model.Progress
+import dev.kevin.kevawale.domain.repository.EngagementRepository
 import dev.kevin.kevawale.domain.repository.ProgressRepository
 import kotlinx.coroutines.flow.StateFlow
 
@@ -82,6 +83,10 @@ class MarkEndingSeenUseCase(
 
 class ResetProgressUseCase(
     private val repo: ProgressRepository,
+    private val engagement: EngagementRepository,
 ) {
-    operator fun invoke() = repo.reset()
+    operator fun invoke() {
+        repo.reset()
+        engagement.reset()
+    }
 }

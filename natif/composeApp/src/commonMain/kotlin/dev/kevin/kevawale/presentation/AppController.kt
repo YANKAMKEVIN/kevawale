@@ -1,8 +1,12 @@
 package dev.kevin.kevawale.presentation
 
+import dev.kevin.kevawale.domain.campaign.Campaign
 import dev.kevin.kevawale.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevawale.presentation.feedback.GameFeedback
 import dev.kevin.kevawale.presentation.feedback.Sounds
+import dev.kevin.kevawale.presentation.navigation.AppNavigator
+import dev.kevin.kevawale.presentation.navigation.GameLaunch
+import dev.kevin.kevawale.presentation.navigation.Route
 import dev.kevin.kit.ui.SoundPlayer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -19,6 +23,8 @@ class AppController(
 ) {
     var isLoaded: Boolean = false
         private set
+
+    private var introChecked = false
 
     /** Charge les sons (un fichier illisible est ignoré : le jeu reste jouable en silence). */
     suspend fun loadSounds(read: suspend (path: String) -> ByteArray) {
@@ -44,6 +50,19 @@ class AppController(
             .map { it.settings.music }
             .distinctUntilChanged()
             .collect { feedback.music() }
+    }
+
+    /**
+     * Premier lancement : pas d'écran titre, on joue tout de suite la première partie guidée.
+     * Ne s'applique qu'une fois par lancement, et jamais à un joueur qui a déjà une progression.
+     */
+    fun openFirstGame(
+        navigator: AppNavigator,
+        config: AppConfig,
+    ) {
+        if (introChecked) return
+        introChecked = true
+        if (!config.skipIntro && Campaign.isNewcomer(observeProgress().value)) navigator.open(Route.Game(GameLaunch.FirstGame))
     }
 
     fun onBackground(background: Boolean) = feedback.suspend(background)

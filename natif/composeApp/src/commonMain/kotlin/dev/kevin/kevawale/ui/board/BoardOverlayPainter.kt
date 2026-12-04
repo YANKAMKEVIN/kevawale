@@ -96,6 +96,10 @@ private fun DrawScope.highlights(
     val now = input.now
     val pulse = 0.5f + 0.5f * sin(now / PULSE_MS).toFloat()
     val w = l.cell * LINE
+    // Leçon : la case à toucher reste éclairée, toutes les autres s'éteignent.
+    b.spotlight?.let { lit ->
+        l.pits.forEachIndexed { i, p -> if (i != lit) drawCircle(KevColors.Ebony.copy(alpha = DIM_ALPHA), p.r, Offset(p.x, p.y)) }
+    }
     // Cases jouables : halo doré qui respire.
     for (i in b.legal) {
         val p = l.pits[i]
@@ -245,3 +249,4 @@ private const val HINT_SPREAD = 0.25f
 private const val FLASH_MS = 600f
 private const val LABEL = 0.2f
 private const val STORE_LABEL = 0.3f
+private const val DIM_ALPHA = 0.5f

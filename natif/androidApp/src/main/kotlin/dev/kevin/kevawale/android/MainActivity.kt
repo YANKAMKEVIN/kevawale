@@ -16,6 +16,7 @@ import dev.kevin.kit.ui.AndroidStore
 import dev.kevin.kit.ui.PlatformServices
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
+import java.util.TimeZone
 
 /** Coquille Android : écran de démarrage du système, bord à bord, puis le jeu partagé. */
 class MainActivity : ComponentActivity() {
@@ -34,13 +35,19 @@ class MainActivity : ComponentActivity() {
         /** Profondeur maximale de l'IA pour les parcours automatisés. */
         const val EXTRA_AI_CAP = "capia"
 
+        /** Parcours automatisés : arrive sur l'accueil au lieu de lancer d'office la première partie guidée. */
+        const val EXTRA_SKIP_INTRO = "sansintro"
+
         private const val STORE = "kevawale"
+        private const val MILLIS = 1000
 
         fun configFrom(intent: Intent?): AppConfig =
             AppConfig(
                 fast = intent?.getBooleanExtra(EXTRA_FAST, false) ?: false,
                 aiCap = intent?.getIntExtra(EXTRA_AI_CAP, 0) ?: 0,
                 version = BuildConfig.VERSION_NAME,
+                skipIntro = intent?.getBooleanExtra(EXTRA_SKIP_INTRO, false) ?: false,
+                utcOffsetSeconds = { TimeZone.getDefault().getOffset(System.currentTimeMillis()) / MILLIS },
             )
 
         /** Démarre Koin une seule fois par processus (l'activité peut être recréée). */

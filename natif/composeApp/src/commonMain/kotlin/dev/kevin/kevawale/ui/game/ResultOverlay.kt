@@ -51,6 +51,7 @@ import dev.kevin.kevawale.resources.result_draw
 import dev.kevin.kevawale.resources.result_ending
 import dev.kevin.kevawale.resources.result_menu
 import dev.kevin.kevawale.resources.result_next
+import dev.kevin.kevawale.resources.result_retry
 import dev.kevin.kevawale.resources.result_unlocked
 import dev.kevin.kevawale.resources.result_victory
 import dev.kevin.kevawale.resources.result_wins
@@ -62,6 +63,7 @@ import dev.kevin.kevawale.ui.components.StarRow
 import dev.kevin.kevawale.ui.text.goalText
 import dev.kevin.kevawale.ui.text.playerName
 import dev.kevin.kevawale.ui.text.reasonText
+import dev.kevin.kevawale.ui.text.victoryTitle
 import dev.kevin.kevawale.ui.theme.Dimens
 import dev.kevin.kevawale.ui.theme.KevColors
 import dev.kevin.kevawale.ui.theme.KevTheme
@@ -117,12 +119,14 @@ fun ResultOverlay(
                 modifier = Modifier.semantics { heading() }.testTag("verdict"),
             )
             Scores(result)
+            ResultStory(result)
             reasonText(result.reason)?.let { Text(it, style = KevTheme.type.bodySmall, textAlign = TextAlign.Center) }
             result.stars?.let { Stars(it) }
             result.quote?.let { Text(it, style = KevTheme.type.quote, textAlign = TextAlign.Center) }
             result.unlockedPlace?.let {
                 Text(stringResource(Res.string.result_unlocked, it), style = KevTheme.type.label, textAlign = TextAlign.Center)
             }
+            ResultRewards(result)
             Actions(result, onNext, onAgain, onHome)
         }
     }
@@ -149,7 +153,7 @@ private fun Stars(stars: List<StarUiState>) {
                 // Atteint : coche jade. Manqué : croix terre cuite, nettement lisible (et pas seulement par la couleur).
                 Text(
                     if (s.earned) "✓" else "✗",
-                    style = KevTheme.type.body.copy(color = if (s.earned) KevColors.Jade else KevColors.Terracotta),
+                    style = KevTheme.type.body.copy(color = if (s.earned) KevColors.Jade else KevColors.TerracottaLight),
                 )
                 Text(
                     goal,
@@ -177,7 +181,7 @@ private fun Actions(
         )
     }
     AppButton(
-        stringResource(Res.string.result_again),
+        stringResource(if (result.kind == ResultKind.DEFEAT) Res.string.result_retry else Res.string.result_again),
         onAgain,
         w.testTag("rejouer"),
         if (result.hasNext) ButtonStyle.NORMAL else ButtonStyle.PRIMARY,
@@ -188,7 +192,7 @@ private fun Actions(
 @Composable
 private fun title(r: ResultUiState): String =
     when (r.kind) {
-        ResultKind.VICTORY -> stringResource(Res.string.result_victory)
+        ResultKind.VICTORY -> r.praise?.let { victoryTitle(it.title) } ?: stringResource(Res.string.result_victory)
         ResultKind.DEFEAT -> stringResource(Res.string.result_defeat)
         ResultKind.DRAW -> stringResource(Res.string.result_draw)
         ResultKind.DUO_WIN -> stringResource(Res.string.result_wins, r.winner?.let { playerName(it) }.orEmpty())

@@ -25,6 +25,22 @@ test('menus, règles, réglages persistants', async ({ page }) => {
   expect(s.settings.speed).toBe('vive');
 });
 
+test('premier lancement : « Jouer » mène au premier Maître en un seul toucher', async ({ page }) => {
+  await page.goto('./?rapide');
+  await expectScreen(page, 'titre');
+  await expect(page.locator('.title-screen .btn.primary')).toHaveCount(1);
+  await page.click('[data-action=premiere-partie]');
+  await expectScreen(page, 'jeu');
+  const s = (await savedData(page)) as { current: { mode: string; masterId: string } };
+  expect(s.current.mode).toBe('campagne');
+  expect(s.current.masterId).toBe('ngo');
+  // Une fois la partie lancée, l'accueil propose de la reprendre : plus de raccourci.
+  await page.reload();
+  await expectScreen(page, 'titre');
+  await expect(page.locator('[data-action=premiere-partie]')).toHaveCount(0);
+  await expect(page.locator('[data-action=reprendre]')).toBeVisible();
+});
+
 test('partie rapide complète, bilan enregistré, rejouer', async ({ page }) => {
   await page.goto('./?rapide&capia=1');
   await page.click('[data-action=rapide]');

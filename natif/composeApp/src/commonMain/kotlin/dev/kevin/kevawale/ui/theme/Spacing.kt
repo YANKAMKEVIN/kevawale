@@ -17,6 +17,22 @@ object Spacing {
 /** Tailles des éléments récurrents. */
 object Dimens {
     val buttonHeight = 52.dp
+    val buttonHeightLarge = 64.dp
+    val touchTarget = 48.dp
+    val playMinWidth = 240.dp
+
+    /** En dessous de cette hauteur (téléphone couché), les menus défilent au lieu de se caler. */
+    val tallScreen = 560.dp
+
+    /** À partir de cette hauteur, l'écran de partie a la place d'un bandeau de leçon complet. */
+    val roomyScreen = 700.dp
+
+    /** Hauteur réservée au bandeau de la première partie (trois lignes de texte). */
+    val coachBanner = 92.dp
+    val coachBannerCompact = 48.dp
+
+    /** Pied du coup du jour : la place du bouton est réservée, le plateau ne bouge pas quand il apparaît. */
+    val dailyFooter = 112.dp
     val buttonHeightSmall = 44.dp
     val iconButton = 46.dp
     val icon = 22.dp

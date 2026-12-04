@@ -21,7 +21,8 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * Parcours complet sur un vrai Android : titre, Route des Maîtres, défi de Mama Ngo joué au doigt en
+ * Parcours complet sur un vrai Android : première partie guidée dès le lancement, accueil, coup du jour,
+ * Route des Maîtres, défi de Mama Ngo joué au doigt en
  * suivant les conseils, résultat, Maître suivant, puis retour système (pause) et reprise. Captures d'écran
  * à chaque étape (récupérées par la CI).
  */
@@ -64,10 +65,40 @@ class GameJourneyTest {
         File(dir, "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
     }
 
+    /** Premier lancement : pas de titre, la première partie guidée tout de suite, une seule case éclairée. */
+    private fun firstGame() {
+        rule.waitTag("ecran-partie")
+        rule.waitTag("coach-sow")
+        capture("00-premiere-partie")
+        val lit = (0..5).single { rule.legal(it) }
+        rule.onNodeWithTag("case-${(lit + 1) % PITS_PER_SIDE}").performClick()
+        rule.waitTag("bandeau")
+        rule.onNodeWithTag("case-$lit").performClick()
+        rule.waitUntil(TIMEOUT) { rule.exists("coach-capture") || rule.exists("coach-goal") }
+        capture("00-premiere-partie-lecon-suivante")
+        rule.onNodeWithTag("menu").performClick()
+        rule.waitTag("quitter")
+        rule.onNodeWithTag("quitter").performClick()
+    }
+
+    /** Le coup du jour, ouvert depuis l'accueil. */
+    private fun dailyPuzzle() {
+        rule.onNodeWithTag("coup-du-jour").performClick()
+        rule.waitTag("ecran-coup-du-jour")
+        capture("01-coup-du-jour")
+        rule.onNodeWithTag("case-8").performClick()
+        rule.waitTag("coup-blocked")
+        rule.onNodeWithTag("retour").performClick()
+        rule.waitTag("ecran-titre")
+    }
+
     @Test
     fun routeDesMaitres() {
+        firstGame()
         rule.waitTag("ecran-titre")
+        rule.waitTag("reprendre")
         capture("01-titre")
+        dailyPuzzle()
         rule.onNodeWithTag("campagne").performClick()
         rule.waitTag("maitre-ngo")
         capture("02-route")
@@ -75,7 +106,10 @@ class GameJourneyTest {
         rule.waitTag("defier")
         capture("03-mama-ngo")
         rule.onNodeWithTag("defier").performClick()
-        rule.waitTag("ecran-partie")
+        // La première partie est restée en cours : on confirme qu'on la remplace.
+        rule.waitTag("confirmer-nouvelle-partie")
+        rule.onNodeWithTag("nouvelle-partie").performClick()
+        rule.waitTag("conseil")
         capture("04-partie")
 
         // Retour système : la pause s'ouvre, « Continuer » la referme.
@@ -114,6 +148,7 @@ class GameJourneyTest {
         const val TIMEOUT = 30_000L
         const val MAX_MOVES = 200
         const val MID_GAME = 8
+        const val PITS_PER_SIDE = 6
         const val PNG_QUALITY = 100
         const val ADVISED = "conseillée"
     }

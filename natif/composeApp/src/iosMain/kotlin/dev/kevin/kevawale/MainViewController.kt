@@ -10,12 +10,15 @@ import dev.kevin.kit.ui.PlatformServices
 import org.koin.core.context.startKoin
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSDate
 import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIViewController
 
 /**
  * Point d'entrée iOS, appelé par la coquille SwiftUI. Arguments de lancement des parcours automatisés :
- * `-rapide` (animations instantanées) et `-capia N` (profondeur maximale de l'IA).
+ * `-rapide` (animations instantanées), `-capia N` (profondeur maximale de l'IA) et `-sansintro`
+ * (arrive sur l'accueil au lieu de la première partie guidée).
  */
 @Suppress("FunctionNaming")
 fun MainViewController(): UIViewController {
@@ -32,7 +35,20 @@ private fun startGame() {
             ?.get("CFBundleShortVersionString")
             ?.toString()
             .orEmpty()
-    val config = AppConfig(fast = "-rapide" in args, aiCap = cap, version = version)
+    val config =
+        AppConfig(
+            fast = "-rapide" in args,
+            aiCap = cap,
+            version = version,
+            skipIntro = "-sansintro" in args,
+            utcOffsetSeconds = ::utcOffsetSeconds,
+        )
     val services = PlatformServices(IosStore(), IosHaptics(), IosSounds(), edgeSwipeBack = true)
     startKoin { modules(appModules(services, config)) }
+}
+
+/** Décalage du fuseau du téléphone, pour savoir quel jour on est (coup du jour). */
+private fun utcOffsetSeconds(): Int {
+    val zone = NSCalendar.currentCalendar.timeZone
+    return zone.secondsFromGMTForDate(NSDate()).toInt()
 }

@@ -13,9 +13,17 @@ object KevColors {
     val GoldLight = Color(0xFFF3D98E)
     val GoldDeep = Color(0xFF9C7428)
     val Terracotta = Color(0xFFC45A32)
+
+    /** Terre cuite éclaircie, pour le texte : lisible sur le bois sombre (contraste ≥ 4,5). */
+    val TerracottaLight = Color(0xFFE07A50)
     val Indigo = Color(0xFF2B3A67)
     val Ivory = Color(0xFFF5E9CF)
     val IvoryDim = Color(0xB3F5E9CF)
+
+    /** Ivoire discret, mais encore lisible : le plus pâle qu'un texte puisse prendre. */
+    val IvoryMuted = Color(0x99F5E9CF)
+
+    /** Décor seulement (filets, étoiles éteintes) : trop pâle pour un texte. */
     val IvoryFaint = Color(0x59F5E9CF)
     val Jade = Color(0xFF78DCAA)
     val Ink = Color(0xFF2A1608)
