@@ -210,8 +210,26 @@ class OnlineGameViewModelTest {
             guest.vm!!.onEvent(GameEvent.MenuClicked)
             guest.vm!!.onEvent(GameEvent.QuitClicked)
             assertEquals(Route.Title, guest.nav.current)
+            assertEquals(1, guest.nav.entries.value.size, "le salon fermé ne rouvre pas d'écran de partie")
             val online = assertNotNull(host.state().online)
             assertTrue(online.opponentLeft)
             assertTrue(online.isInterrupted)
+        }
+
+    @Test
+    fun `un salon ferme ne relance pas de partie vide a l'ecran`() =
+        withMain {
+            val (_, guest) = start()
+            val shown =
+                guest.nav.entries.value
+                    .last()
+                    .id
+            guest.room.leave()
+            assertEquals(
+                shown,
+                guest.nav.entries.value
+                    .last()
+                    .id,
+            )
         }
 }

@@ -47,8 +47,9 @@ class OnlineRoomTest {
             assertTrue(first.play(2))
             assertEquals(listOf(2), first.state.value.moves)
             assertEquals(listOf(8), second.state.value.moves)
-            assertTrue(second.play(7))
-            assertEquals(listOf(2, 1), first.state.value.moves)
+            assertFalse(second.play(8), "case de l'ami")
+            assertTrue(second.play(1))
+            assertEquals(listOf(2, 7), first.state.value.moves)
         }
 
     @Test

@@ -31,6 +31,7 @@ import dev.kevin.kevawale.presentation.navigation.AppNavigator
 import dev.kevin.kevawale.presentation.navigation.GameLaunch
 import dev.kevin.kevawale.presentation.navigation.Route
 import dev.kevin.kevawale.presentation.online.OnlineRoom
+import dev.kevin.kevawale.presentation.online.RoomPhase
 import dev.kevin.kevawale.presentation.online.RoomState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
@@ -95,8 +96,8 @@ class GameViewModel(
     private var pendingAnimation: Pair<Long, CompletableDeferred<Unit>>? = null
     private var turnJob: Job? = null
 
-    /** En ligne : l'écran va être remplacé par la partie que raconte le salon. */
-    private var reloading = false
+    /** En ligne : l'écran ne suit plus le salon (il va être remplacé, ou on le quitte). */
+    private var detached = false
 
     /** Première partie guidée : leçons déjà apprises et leçon en cours. */
     private val coaching =
@@ -135,6 +136,7 @@ class GameViewModel(
             GameEvent.ResignClicked -> resign()
             GameEvent.QuitClicked, GameEvent.HomeClicked -> {
                 // En ligne, on quitte le salon et l'ami en est prévenu.
+                detached = true
                 online?.room?.leave()
                 deps.navigator.home()
             }
@@ -474,11 +476,12 @@ class GameViewModel(
     private fun onRoom(s: RoomState) {
         val o = online ?: return
         _state.update { it.copy(online = o.ui(s)) }
-        if (busy || reloading) return
+        // Salon fermé (on l'a quitté) : plus rien à rejouer, surtout pas une « nouvelle » partie vide.
+        if (busy || detached || s.phase != RoomPhase.PLAYING) return
         when (val cue = o.cue(s, match)) {
             OnlineCue.None -> Unit
             OnlineCue.Reload -> {
-                reloading = true
+                detached = true
                 deps.navigator.replace(Route.Game(GameLaunch.Online))
             }
             OnlineCue.OpponentResigned -> {
