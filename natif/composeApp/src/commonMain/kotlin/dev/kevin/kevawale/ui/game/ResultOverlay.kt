@@ -104,32 +104,44 @@ fun ResultOverlay(
                         scaleY = 0.9f + 0.1f * appear.value
                     }.background(Brush.verticalGradient(listOf(Color(0xF52C170C), Color(0xFA120A06))), shape)
                     .border(Dimens.border, KevColors.Gold.copy(alpha = 0.6f), shape)
-                    .verticalScroll(rememberScrollState())
                     .padding(Spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            result.opponent?.let {
-                val name = playerName(it.label)
-                Portrait(it.portrait, name, Color(it.accent.toInt()), Dimens.medal, glow = true)
+            // Sur un petit écran, le récit défile ; les boutons restent toujours visibles en dessous.
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) {
+                ResultDetails(result)
             }
-            Text(
-                title(result),
-                style = KevTheme.type.title.copy(color = if (result.kind == ResultKind.DEFEAT) KevColors.Ivory else KevColors.GoldLight),
-                modifier = Modifier.semantics { heading() }.testTag("verdict"),
-            )
-            Scores(result)
-            ResultStory(result)
-            reasonText(result.reason)?.let { Text(it, style = KevTheme.type.bodySmall, textAlign = TextAlign.Center) }
-            result.stars?.let { Stars(it) }
-            result.quote?.let { Text(it, style = KevTheme.type.quote, textAlign = TextAlign.Center) }
-            result.unlockedPlace?.let {
-                Text(stringResource(Res.string.result_unlocked, it), style = KevTheme.type.label, textAlign = TextAlign.Center)
-            }
-            ResultRewards(result)
             Actions(result, onNext, onAgain, onHome)
         }
     }
+}
+
+/** Le récit de la partie : médaillon, verdict, scores, étoiles, citation, récompenses. */
+@Composable
+private fun ResultDetails(result: ResultUiState) {
+    result.opponent?.let {
+        val name = playerName(it.label)
+        Portrait(it.portrait, name, Color(it.accent.toInt()), Dimens.medal, glow = true)
+    }
+    Text(
+        title(result),
+        style = KevTheme.type.title.copy(color = if (result.kind == ResultKind.DEFEAT) KevColors.Ivory else KevColors.GoldLight),
+        modifier = Modifier.semantics { heading() }.testTag("verdict"),
+    )
+    Scores(result)
+    ResultStory(result)
+    reasonText(result.reason)?.let { Text(it, style = KevTheme.type.bodySmall, textAlign = TextAlign.Center) }
+    result.stars?.let { Stars(it) }
+    result.quote?.let { Text(it, style = KevTheme.type.quote, textAlign = TextAlign.Center) }
+    result.unlockedPlace?.let {
+        Text(stringResource(Res.string.result_unlocked, it), style = KevTheme.type.label, textAlign = TextAlign.Center)
+    }
+    ResultRewards(result)
 }
 
 /** Étoiles qui éclosent, puis la liste des objectifs (atteint ou non). */

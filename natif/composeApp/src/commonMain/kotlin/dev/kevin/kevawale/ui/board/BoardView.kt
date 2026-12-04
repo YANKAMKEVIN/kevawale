@@ -174,7 +174,11 @@ private fun SceneClock(
                 val alive =
                     scene.isAnimating || scene.particles.isNotEmpty() || scene.flashes.isNotEmpty() || b.legal.isNotEmpty() ||
                         b.hint != null
-                if (alive || t.finished != null) clock.longValue = now
+                // Rien ne bouge, seul le halo des cases jouables respire : une image sur deux suffit
+                // (GPU et batterie sur les téléphones modestes).
+                val busy = scene.isAnimating || scene.particles.isNotEmpty() || scene.flashes.isNotEmpty() || t.finished != null
+                val due = busy || now - clock.longValue >= IDLE_FRAME_MS
+                if ((alive || t.finished != null) && due) clock.longValue = now
             }
         }
     }
@@ -224,3 +228,6 @@ private fun PitNodes(
         )
     }
 }
+
+/** Cadence du plateau au repos : environ 30 images par seconde. */
+private const val IDLE_FRAME_MS = 30L
