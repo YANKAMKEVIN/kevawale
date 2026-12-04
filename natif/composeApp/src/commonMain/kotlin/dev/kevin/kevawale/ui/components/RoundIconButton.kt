@@ -46,9 +46,7 @@ fun RoundIconButton(
                     scaleX = scale
                     scaleY = scale
                 }.alpha(if (enabled) 1f else DISABLED_ALPHA)
-                .clip(CircleShape)
-                .background(Color(0xCC1D110A))
-                .border(Dimens.border, KevColors.Gold.copy(alpha = 0.45f), CircleShape)
+                .ndopPiece(raised = false)
                 .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button) {
                     feedback()
                     onClick()

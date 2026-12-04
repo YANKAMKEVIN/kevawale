@@ -39,6 +39,7 @@ import dev.kevin.kevawale.ui.components.KevIcons
 import dev.kevin.kevawale.ui.components.MenuScaffold
 import dev.kevin.kevawale.ui.components.Portrait
 import dev.kevin.kevawale.ui.components.ReplaceGameDialog
+import dev.kevin.kevawale.ui.components.ndopPiece
 import dev.kevin.kevawale.ui.text.goalText
 import dev.kevin.kevawale.ui.theme.Dimens
 import dev.kevin.kevawale.ui.theme.KevAwaleTheme
@@ -73,14 +74,14 @@ fun MasterIntroScreenContent(
         val lesson = stringResource(Res.string.intro_lesson)
         Text(
             buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = KevColors.Gold)) { append(lesson) }
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = KevColors.Seed)) { append(lesson) }
                 append(state.lesson)
             },
             style = KevTheme.type.body,
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .background(KevColors.Indigo.copy(alpha = 0.35f), RoundedCornerShape(Dimens.cardRadius))
+                    .ndopPiece(raised = false)
                     .padding(Spacing.m),
         )
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -90,7 +91,7 @@ fun MasterIntroScreenContent(
                     Icon(
                         KevIcons.Star,
                         null,
-                        tint = if (on) KevColors.GoldLight else KevColors.IvoryFaint.copy(alpha = 0.2f),
+                        tint = if (on) KevColors.Seed else KevColors.IvoryFaint.copy(alpha = 0.2f),
                         modifier = Modifier.size(Dimens.star),
                     )
                     Text(goalText(g), style = KevTheme.type.body)

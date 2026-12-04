@@ -158,7 +158,7 @@ private fun Hosting(
     val code = state.roomCode.orEmpty()
     Text(
         code,
-        style = KevTheme.type.display.copy(color = KevColors.GoldLight, letterSpacing = KevTheme.type.display.fontSize * CODE_SPACING),
+        style = KevTheme.type.display.copy(color = KevColors.Seed, letterSpacing = KevTheme.type.display.fontSize * CODE_SPACING),
         modifier =
             Modifier.testTag("code-salon").semantics {
                 // Lu caractère par caractère : « K, Q, 7… » plutôt qu'un mot imprononçable.

@@ -19,7 +19,7 @@ fun Ornament(modifier: Modifier = Modifier) {
         val cx = size.width / 2
         val d = size.height / 2
         drawLine(
-            Brush.horizontalGradient(listOf(Color.Transparent, KevColors.Gold, Color.Transparent)),
+            Brush.horizontalGradient(listOf(Color.Transparent, KevColors.Seed, Color.Transparent)),
             Offset(0f, cy),
             Offset(size.width, cy),
             strokeWidth = 1.dp.toPx(),
@@ -32,6 +32,6 @@ fun Ornament(modifier: Modifier = Modifier) {
                 lineTo(cx - d, cy)
                 close()
             }
-        drawPath(diamond, KevColors.GoldLight)
+        drawPath(diamond, KevColors.Seed)
     }
 }

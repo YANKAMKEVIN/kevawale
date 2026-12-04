@@ -52,7 +52,7 @@ fun ResultRewards(result: ResultUiState) {
             modifier =
                 Modifier
                     .clip(CircleShape)
-                    .background(KevColors.Gold)
+                    .background(KevColors.Seed)
                     .padding(horizontal = Spacing.m, vertical = Spacing.xs)
                     .testTag("nouveau-rang"),
         )
@@ -60,7 +60,7 @@ fun ResultRewards(result: ResultUiState) {
     result.reward?.let {
         Text(
             rewardText(it),
-            style = KevTheme.type.bodySmall.copy(color = KevColors.GoldLight),
+            style = KevTheme.type.bodySmall.copy(color = KevColors.Seed),
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag("prochaine-recompense"),
         )

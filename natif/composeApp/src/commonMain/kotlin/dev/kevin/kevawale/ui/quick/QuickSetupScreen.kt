@@ -115,7 +115,7 @@ private fun LevelCard(
     GameCard(
         onClick = onClick,
         selected = selected,
-        accent = KevColors.GoldLight,
+        accent = KevColors.Seed,
         role = Role.RadioButton,
         modifier = modifier.testTag("niveau-${l.id}").semantics { this.selected = selected },
     ) {
@@ -129,7 +129,7 @@ private fun LevelCard(
                             if (i <=
                                 l.id
                             ) {
-                                KevColors.Gold
+                                KevColors.Seed
                             } else {
                                 KevColors.IvoryFaint.copy(alpha = 0.2f)
                             },
@@ -145,7 +145,7 @@ private fun LevelCard(
                         pluralStringResource(Res.plurals.quick_losses, l.losses, l.losses),
                         if (l.draws > 0) pluralStringResource(Res.plurals.quick_draws, l.draws, l.draws) else null,
                     )
-                Text(parts.joinToString(" · "), style = KevTheme.type.caption.copy(color = KevColors.Gold))
+                Text(parts.joinToString(" · "), style = KevTheme.type.caption.copy(color = KevColors.Seed))
             }
         }
     }

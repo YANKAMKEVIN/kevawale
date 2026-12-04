@@ -22,6 +22,7 @@ import dev.kevin.kevawale.resources.Res
 import dev.kevin.kevawale.resources.online_friend_away
 import dev.kevin.kevawale.resources.online_friend_left
 import dev.kevin.kevawale.resources.online_offline
+import dev.kevin.kevawale.ui.components.ndopPiece
 import dev.kevin.kevawale.ui.theme.Dimens
 import dev.kevin.kevawale.ui.theme.KevColors
 import dev.kevin.kevawale.ui.theme.KevTheme
@@ -44,7 +45,6 @@ fun OnlineBanner(
         exit = fadeOut() + shrinkVertically(),
         modifier = modifier,
     ) {
-        val shape = RoundedCornerShape(Dimens.cardRadius)
         Text(
             when {
                 !online.connected -> stringResource(Res.string.online_offline)
@@ -55,14 +55,10 @@ fun OnlineBanner(
             textAlign = TextAlign.Center,
             modifier =
                 Modifier
-                    .background(KevColors.Indigo.copy(alpha = BACKGROUND_ALPHA), shape)
-                    .border(Dimens.border, KevColors.Gold.copy(alpha = BORDER_ALPHA), shape)
+                    .ndopPiece(raised = false)
                     .padding(horizontal = Spacing.l, vertical = Spacing.s)
                     .testTag("bandeau-en-ligne")
                     .semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
 }
-
-private const val BACKGROUND_ALPHA = 0.9f
-private const val BORDER_ALPHA = 0.5f

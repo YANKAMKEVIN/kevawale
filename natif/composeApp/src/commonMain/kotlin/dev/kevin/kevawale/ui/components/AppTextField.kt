@@ -40,7 +40,6 @@ fun AppTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onDone: () -> Unit = {},
 ) {
-    val shape = RoundedCornerShape(Dimens.cardRadius)
     val centered = style.textAlign == TextAlign.Center
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(label, style = KevTheme.type.label)
@@ -49,7 +48,7 @@ fun AppTextField(
             onValueChange = onValueChange,
             singleLine = true,
             textStyle = style.copy(color = KevColors.Ivory),
-            cursorBrush = SolidColor(KevColors.GoldLight),
+            cursorBrush = SolidColor(KevColors.Seed),
             keyboardOptions = keyboardOptions,
             keyboardActions = KeyboardActions(onDone = { onDone() }, onGo = { onDone() }),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label }.then(fieldModifier),
@@ -58,8 +57,7 @@ fun AppTextField(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = Dimens.buttonHeight)
-                        .background(KevColors.Ebony2, shape)
-                        .border(Dimens.border, KevColors.Gold.copy(alpha = BORDER_ALPHA), shape)
+                        .ndopPiece(fill = KevColors.NdopNight, raised = false)
                         .padding(horizontal = Spacing.l, vertical = Spacing.s),
                     contentAlignment = if (centered) Alignment.Center else Alignment.CenterStart,
                 ) {
@@ -70,5 +68,3 @@ fun AppTextField(
         )
     }
 }
-
-private const val BORDER_ALPHA = 0.5f

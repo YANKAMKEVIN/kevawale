@@ -30,6 +30,18 @@ Architecture propre (domain / data / presentation / ui / di), MVVM, Koin, un com
 écrans en trio `Screen` / `Content` / `Preview`, textes dans `composeResources/values/strings.xml`,
 espacements en jetons (`ui/theme/Spacing.kt`).
 
+## Identité : le pagne ndop sur le tableau peint
+
+Même direction que le jeu web (`src/ui/ndop.css`, `src/ui/titre.ts`). Le tableau peint reste le décor de
+l'accueil, entier et sans voile ; le titre « Kev / awalé » y est brodé en Caprasimo écru sur deux pièces
+d'indigo, ombre dure couleur terre. En bas, un pan de pagne ndop (motif en réserve dessiné en Canvas,
+`ui/components/NdopCloth.kt`) bordé de sa lisière porte les bandes cousues (`ui/components/Strip.kt`) : la
+bande claire « Semer » ou « Reprendre » nomme l'étape de la Route, aux trois quarts de la hauteur. Ce que
+disent les bandes vient de la sauvegarde par une fonction pure testée (`core`, `TitleCloth`). Boutons,
+cartes, fenêtres, bandeaux et réglages sont taillés dans le même tissu.
+
+Polices embarquées : Caprasimo (SIL OFL 1.1, licence dans `composeResources/files/licences/`) et Nunito.
+
 ## Le jeu web comme spécification
 
 Le jeu web reste la référence. `npm run natif:fixtures` écrit dans `spec/` ce que fait le code TypeScript

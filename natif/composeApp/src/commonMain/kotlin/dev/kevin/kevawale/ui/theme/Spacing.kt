@@ -45,8 +45,45 @@ object Dimens {
     val border = 1.dp
     val contentMaxWidth = 560.dp
     val menuMaxWidth = 340.dp
-    val cardRadius = 18.dp
-    val dialogRadius = 26.dp
+    val cardRadius = 4.dp
+    val dialogRadius = 6.dp
+
+    // Le pagne ndop : motif, coutures, lisière, bandes et graines.
+    val ndopCell = 44.dp
+    val ndopLine = 1.5.dp
+    val clothDrop = 4.dp
+    val clothCorner = 4.dp
+    val stitchInset = 6.dp
+    val stitchDash = 5.dp
+    val stitchWidth = 1.5.dp
+    val accentWidth = 2.5.dp
+    val selvage = 18.dp
+    val selvageEdge = 3.dp
+    val seed = 9.dp
+    val seedGap = 4.dp
+
+    /** La bande principale de l'accueil, celle qu'on touche d'abord. */
+    val stripMain = 68.dp
+    val strip = 56.dp
+    val stripShort = 48.dp
+
+    /** Les pièces d'indigo derrière le titre brodé. */
+    val titlePieceGap = 2.dp
+
+    /** Décalage de l'ombre dure, couleur terre, du titre brodé. */
+    val titleShadow = 3.dp
+
+    /** Le pan de pagne couché à droite (téléphone couché), au plus. */
+    val clothPanel = 420.dp
+
+    /** Portée de l'ombre que le pagne jette sur le tableau. */
+    val clothShadow = 30.dp
+
+    /** En dessous de cette largeur, le titre brodé se fait un peu plus petit. */
+    val narrowScreen = 360.dp
+
+    /** Largeur de rangée à partir de laquelle deux bandes côte à côte gardent leurs graines. */
+    val seededRow = 320.dp
     val edgeSwipe = 24.dp
     val pip = 7.dp
 }

@@ -2,8 +2,30 @@ package dev.kevin.kevawale.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** Palette de la direction artistique (identique au jeu web) : ébène, bois, or bruni, terre cuite, indigo, ivoire. */
+/**
+ * Palette (identique au jeu web). Le décor : ébène, bois, or bruni, terre cuite, ivoire, et le tableau peint.
+ * Par-dessus, tout ce qui se touche est un pagne ndop : indigo teint en réserve ([Ndop], [NdopNight]),
+ * motif et coutures au fil écru ([Ecru]), lisière terre ([Earth]), graines jaunes ([Seed]) au bout des bandes.
+ */
 object KevColors {
+    /** L'indigo du pagne : fond des bandes, des cartes et des fenêtres. */
+    val Ndop = Color(0xFF18226A)
+
+    /** L'indigo de l'envers et des ombres dures sous les bandes. */
+    val NdopNight = Color(0xFF0E1548)
+
+    /** Le fil et la réserve du ndop : texte sur indigo, coutures, bande principale. */
+    val Ecru = Color(0xFFF2ECDC)
+
+    /** L'écru assombri : tranche de la bande principale. */
+    val EcruShade = Color(0xFFB9B19A)
+
+    /** La terre des triangles de la lisière et de l'ombre portée du titre. */
+    val Earth = Color(0xFFB5501C)
+
+    /** Les graines brodées au bout des bandes, les étoiles et le choix en cours. */
+    val Seed = Color(0xFFF6C445)
+
     val Ebony = Color(0xFF120A06)
     val Ebony2 = Color(0xFF1D110A)
     val WoodDark = Color(0xFF2C170C)

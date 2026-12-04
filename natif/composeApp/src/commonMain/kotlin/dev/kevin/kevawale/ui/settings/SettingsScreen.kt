@@ -115,9 +115,9 @@ private fun Volume(
             steps = STEPS,
             colors =
                 SliderDefaults.colors(
-                    thumbColor = KevColors.GoldLight,
-                    activeTrackColor = KevColors.Gold,
-                    inactiveTrackColor = KevColors.WoodLight,
+                    thumbColor = KevColors.Seed,
+                    activeTrackColor = KevColors.Seed,
+                    inactiveTrackColor = KevColors.NdopNight,
                     activeTickColor = KevColors.Transparent,
                     inactiveTickColor = KevColors.Transparent,
                 ),
@@ -159,10 +159,10 @@ private fun Toggle(
             colors =
                 SwitchDefaults.colors(
                     checkedThumbColor = KevColors.Ink,
-                    checkedTrackColor = KevColors.Gold,
+                    checkedTrackColor = KevColors.Seed,
                     uncheckedThumbColor = KevColors.IvoryDim,
-                    uncheckedTrackColor = KevColors.WoodDark,
-                    uncheckedBorderColor = KevColors.GoldDeep,
+                    uncheckedTrackColor = KevColors.NdopNight,
+                    uncheckedBorderColor = KevColors.Ecru,
                 ),
         )
     }
