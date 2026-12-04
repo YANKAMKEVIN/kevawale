@@ -84,7 +84,7 @@ private class Table(
 
 class OnlineSessionTest {
     @Test
-    fun `a l'arrivee de l'invite la partie commence des deux cotes, chacun au Sud de son ecran`() {
+    fun `a l'arrivee de l'invite la partie commence des deux cotes - chacun au Sud de son ecran`() {
         listOf(true, false).forEach { hostStarts ->
             val t = Table(hostStarts)
             t.open()
@@ -117,7 +117,7 @@ class OnlineSessionTest {
     }
 
     @Test
-    fun `on ne joue ni avant le debut, ni hors de son tour, ni une case vide`() {
+    fun `on ne joue ni avant le debut - ni hors de son tour - ni une case vide`() {
         val t = Table(hostStarts = true)
         assertNull(t.host.play(0))
         t.open()
@@ -182,7 +182,7 @@ class OnlineSessionTest {
     }
 
     @Test
-    fun `l'abandon termine la partie des deux cotes, puis on rejoue en inversant qui commence`() {
+    fun `l'abandon termine la partie des deux cotes - puis on rejoue en inversant qui commence`() {
         val t = Table(hostStarts = true)
         t.open()
         t.onGuest(t.guest.resign())
@@ -214,7 +214,7 @@ class OnlineSessionTest {
     }
 
     @Test
-    fun `depart, autre version et messages illisibles`() {
+    fun `depart - autre version et messages illisibles`() {
         val t = Table(hostStarts = true)
         t.open()
         assertEquals(listOf(OnlineEvent.OpponentLeft), t.host.receive(WireCodec.encode(Wire.Bye(Role.GUEST))).events)
@@ -227,7 +227,7 @@ class OnlineSessionTest {
     }
 
     @Test
-    fun `un coup impossible recu declenche une remise a niveau, pas une partie faussee`() {
+    fun `un coup impossible recu declenche une remise a niveau - pas une partie faussee`() {
         val t = Table(hostStarts = true)
         t.open()
         // Ce n'est pas le tour de l'invité : son « coup » est refusé et l'hôte renvoie l'état.

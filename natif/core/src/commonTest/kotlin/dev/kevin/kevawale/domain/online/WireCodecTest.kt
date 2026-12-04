@@ -30,7 +30,7 @@ class WireCodecTest {
     }
 
     @Test
-    fun `une autre version est reconnue, le reste est ignore`() {
+    fun `une autre version est reconnue - le reste est ignore`() {
         assertEquals(WireCodec.Decoded.OtherVersion("kev2"), WireCodec.decode("kev2|move|0|0|1"))
         listOf("", "bonjour", "kev1", "kev1|move|0|0|12", "kev1|move|-1|0|1", "kev1|hello|x|a", "kev1|inconnu|1", "kev1|sync|0|1|1,2,x|-")
             .forEach { assertIs<WireCodec.Decoded.Garbled>(WireCodec.decode(it), it) }
