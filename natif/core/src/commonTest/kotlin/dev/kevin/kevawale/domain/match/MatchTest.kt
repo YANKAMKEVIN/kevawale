@@ -55,4 +55,17 @@ class MatchTest {
         assertEquals(m.lastResult, back.lastResult)
         assertEquals(2, back.plies)
     }
+
+    @Test
+    fun `en ligne - pas de retour arriere et l'adversaire peut abandonner`() {
+        val m = Match.start(MatchMode.ONLINE, Player.SOUTH).apply(2).apply(8)
+        assertTrue(m.isHumanTurn())
+        assertFalse(m.canUndo())
+        assertNull(m.undo())
+        val gone = m.resignedBy(Player.NORTH)
+        assertEquals(Player.SOUTH, gone.outcome!!.winner)
+        assertEquals(EndReason.RESIGN, gone.outcome!!.reason)
+        assertEquals(gone, gone.resignedBy(Player.SOUTH))
+        assertEquals(Player.NORTH, m.resign().outcome!!.winner)
+    }
 }

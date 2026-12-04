@@ -130,7 +130,7 @@ object Praise {
         stars: List<Boolean>,
         victories: Int,
     ): NextReward? {
-        if (match.mode == MatchMode.DUO) return null
+        if (match.mode == MatchMode.DUO || match.mode == MatchMode.ONLINE) return null
         goals.zip(stars).firstOrNull { !it.second }?.let { return NextReward.Star(it.first) }
         Ranks.next(victories)?.let { return NextReward.RankUp(it.first, it.second) }
         return AiLevels.ALL.firstOrNull { it.id == match.level + 1 }?.takeIf { match.mode == MatchMode.QUICK }?.let {

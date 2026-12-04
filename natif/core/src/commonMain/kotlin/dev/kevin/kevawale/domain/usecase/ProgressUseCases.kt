@@ -22,7 +22,11 @@ class ObserveProgressUseCase(
 class SaveCurrentMatchUseCase(
     private val repo: ProgressRepository,
 ) {
-    operator fun invoke(match: Match?): Boolean = repo.update { it.copy(current = match?.takeIf { m -> m.outcome == null }?.toSaved()) }
+    operator fun invoke(match: Match?): Boolean {
+        // Une partie en ligne ne s'enregistre pas : elle laisse intacte la partie seule mise de côté.
+        if (match?.mode == MatchMode.ONLINE) return true
+        return repo.update { it.copy(current = match?.takeIf { m -> m.outcome == null }?.toSaved()) }
+    }
 }
 
 /** Reprend la partie enregistrée ; une partie incohérente est oubliée. */
@@ -52,7 +56,8 @@ class RecordMatchResultUseCase(
         val scores = match.state.scores
         var update: CampaignUpdate? = null
         repo.update { p0 ->
-            var p = p0.copy(current = null, seedsCaptured = p0.seedsCaptured + scores[0])
+            val keepsCurrent = match.mode == MatchMode.ONLINE
+            var p = p0.copy(current = p0.current.takeIf { keepsCurrent }, seedsCaptured = p0.seedsCaptured + scores[0])
             when (match.mode) {
                 MatchMode.CAMPAIGN -> {
                     val report = GameReport(outcome.winner == Player.SOUTH, scores[0], scores[1], match.plies, match.usedAssist)
@@ -62,6 +67,7 @@ class RecordMatchResultUseCase(
                 }
                 MatchMode.QUICK -> p = Campaign.recordQuick(p, match.level, outcome.winner)
                 MatchMode.DUO -> p = p.copy(duo = p.duo + 1)
+                MatchMode.ONLINE -> p = p.copy(online = Campaign.tallied(p.online, outcome.winner))
             }
             p
         }

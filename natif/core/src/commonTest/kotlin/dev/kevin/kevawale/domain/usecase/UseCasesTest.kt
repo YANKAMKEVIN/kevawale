@@ -7,6 +7,7 @@ import dev.kevin.kevawale.domain.match.Match
 import dev.kevin.kevawale.domain.model.AnimSpeed
 import dev.kevin.kevawale.domain.model.MatchMode
 import dev.kevin.kevawale.domain.model.Player
+import dev.kevin.kevawale.domain.model.Tally
 import dev.kevin.kevawale.domain.rules.Awale
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -57,6 +58,19 @@ class UseCasesTest {
         assertNull(duo.campaign)
         assertEquals(1L, repo.progress.value.duo)
         assertNull(repo.progress.value.current)
+    }
+
+    @Test
+    fun `une partie en ligne compte au bilan sans toucher a la partie mise de cote`() {
+        val solo = Match.start(MatchMode.QUICK, Player.SOUTH, level = 2).apply(1)
+        SaveCurrentMatchUseCase(repo)(solo)
+        val online = Match.start(MatchMode.ONLINE, Player.SOUTH).apply(0)
+        SaveCurrentMatchUseCase(repo)(online)
+        assertEquals(solo.toSaved(), repo.progress.value.current)
+        RecordMatchResultUseCase(repo)(online.resignedBy(Player.NORTH))
+        RecordMatchResultUseCase(repo)(Match.start(MatchMode.ONLINE, Player.NORTH).resign())
+        assertEquals(Tally(wins = 1, losses = 1), repo.progress.value.online)
+        assertEquals(solo.toSaved(), repo.progress.value.current)
     }
 
     @Test
