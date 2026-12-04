@@ -1,5 +1,7 @@
 package dev.kevin.kevawale.presentation.title
 
+import dev.kevin.kevawale.domain.campaign.TitleCloth
+import dev.kevin.kevawale.domain.model.Progress
 import dev.kevin.kevawale.domain.model.Rank
 
 /** Ce que fait le gros bouton de l'accueil : toujours la suite la plus naturelle pour ce joueur. */
@@ -36,6 +38,8 @@ data class TitleUiState(
     val version: String = "",
     val daily: DailyUiSummary = DailyUiSummary(),
     val rank: Rank = Rank.SEED,
+    /** Les bandes cousues sur le pagne de l'accueil, tirées de la sauvegarde. */
+    val cloth: TitleCloth.Cloth = TitleCloth.of(Progress()),
 )
 
 sealed interface TitleEvent {

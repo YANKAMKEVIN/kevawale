@@ -3,6 +3,7 @@ package dev.kevin.kevawale.presentation.title
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.kevin.kevawale.domain.campaign.Campaign
+import dev.kevin.kevawale.domain.campaign.TitleCloth
 import dev.kevin.kevawale.domain.engagement.Ranks
 import dev.kevin.kevawale.domain.model.Engagement
 import dev.kevin.kevawale.domain.model.Progress
@@ -82,6 +83,7 @@ class TitleViewModel(
             version = config.version,
             daily = DailyUiSummary(daily.number, daily.streak, daily.doneToday, daily.nextMilestone),
             rank = Ranks.of(e.victories),
+            cloth = TitleCloth.of(p),
         )
     }
 }

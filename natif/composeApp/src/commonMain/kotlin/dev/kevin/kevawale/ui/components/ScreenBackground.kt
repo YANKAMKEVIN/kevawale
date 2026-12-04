@@ -48,7 +48,7 @@ fun ScreenBackground(
                     }
                     onDrawBehind {
                         drawRect(glow)
-                        drawPath(tri, KevColors.Gold.copy(alpha = PATTERN_ALPHA))
+                        drawPath(tri, KevColors.Seed.copy(alpha = PATTERN_ALPHA))
                     }
                 },
         content = content,

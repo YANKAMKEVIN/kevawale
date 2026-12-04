@@ -51,7 +51,7 @@ fun FloatingSeeds(modifier: Modifier = Modifier) {
             val glow = 0.35f + 0.35f * sin(t * 1.3f + m.phase)
             val c = Offset(x * size.width, y * size.height)
             drawCircle(
-                Brush.radialGradient(listOf(KevColors.GoldLight.copy(alpha = glow), Color.Transparent), center = c, radius = r * 3),
+                Brush.radialGradient(listOf(KevColors.Seed.copy(alpha = glow), Color.Transparent), center = c, radius = r * 3),
                 r * 3,
                 c,
             )

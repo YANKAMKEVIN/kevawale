@@ -36,6 +36,7 @@ import dev.kevin.kevawale.resources.Res
 import dev.kevin.kevawale.resources.status_thinking
 import dev.kevin.kevawale.resources.status_your_turn
 import dev.kevin.kevawale.ui.components.Portrait
+import dev.kevin.kevawale.ui.components.ndopPiece
 import dev.kevin.kevawale.ui.text.playerName
 import dev.kevin.kevawale.ui.text.playerSubtitle
 import dev.kevin.kevawale.ui.theme.Dimens
@@ -54,15 +55,16 @@ fun PlayerCard(
 ) {
     val name = playerName(player.label)
     val accent = Color(player.accent.toInt())
-    val border by animateColorAsState(if (player.isActive) KevColors.GoldLight else KevColors.Gold.copy(alpha = 0.2f))
     val shape = RoundedCornerShape(Dimens.cardRadius)
     Row(
         modifier =
             modifier
                 .clip(shape)
-                .background(Color(0xB31D110A))
-                .border(Dimens.border, border, shape)
-                .padding(horizontal = Spacing.m, vertical = Spacing.s)
+                .ndopPiece(
+                    fill = KevColors.Ndop.copy(alpha = CARD_ALPHA),
+                    raised = false,
+                    accent = if (player.isActive) KevColors.Seed else null,
+                ).padding(horizontal = Spacing.m, vertical = Spacing.s)
                 .testTag("joueur-$side"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -121,3 +123,5 @@ private fun Thinking() {
 private const val DOTS = 3
 private const val DOTS_MS = 1200
 private const val DIM = 0.2f
+
+private const val CARD_ALPHA = 0.92f

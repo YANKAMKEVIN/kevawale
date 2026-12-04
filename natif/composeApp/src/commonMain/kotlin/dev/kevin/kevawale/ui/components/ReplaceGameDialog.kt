@@ -37,14 +37,12 @@ fun ReplaceGameDialog(
     onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        val shape = RoundedCornerShape(Dimens.dialogRadius)
         Column(
             modifier =
                 Modifier
                     .testTag("confirmer-nouvelle-partie")
                     .widthIn(max = Dimens.menuMaxWidth + Spacing.xxl)
-                    .background(KevColors.Ebony2, shape)
-                    .border(Dimens.border, KevColors.Gold.copy(alpha = BORDER_ALPHA), shape)
+                    .ndopPiece()
                     .padding(Spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -62,8 +60,6 @@ fun ReplaceGameDialog(
         }
     }
 }
-
-private const val BORDER_ALPHA = 0.5f
 
 @Preview
 @Composable

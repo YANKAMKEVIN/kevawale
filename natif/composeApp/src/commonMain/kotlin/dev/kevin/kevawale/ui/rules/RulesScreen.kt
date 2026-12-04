@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -75,11 +76,10 @@ private fun Rule(
         Box(
             Modifier
                 .size(NUM_SIZE)
-                .background(KevColors.WoodDark, CircleShape)
-                .border(Dimens.border, KevColors.Gold, CircleShape),
+                .background(KevColors.Ecru, RoundedCornerShape(Dimens.clothCorner)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(number, style = KevTheme.type.label.copy(color = KevColors.GoldLight))
+            Text(number, style = KevTheme.type.label.copy(color = KevColors.Ndop))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(title, style = KevTheme.type.heading)

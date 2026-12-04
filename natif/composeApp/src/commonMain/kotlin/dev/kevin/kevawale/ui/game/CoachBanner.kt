@@ -31,6 +31,7 @@ import dev.kevin.kevawale.resources.coach_label
 import dev.kevin.kevawale.resources.coach_progress
 import dev.kevin.kevawale.resources.coach_sow
 import dev.kevin.kevawale.resources.coach_watch
+import dev.kevin.kevawale.ui.components.ndopPiece
 import dev.kevin.kevawale.ui.theme.Dimens
 import dev.kevin.kevawale.ui.theme.KevColors
 import dev.kevin.kevawale.ui.theme.KevTheme
@@ -46,7 +47,6 @@ fun CoachBanner(
     coach: CoachUiState,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(Dimens.cardRadius)
     // Petit écran ou téléphone couché : le plateau garde la place, le bandeau se fait plus court.
     val compact =
         with(LocalDensity.current) {
@@ -55,8 +55,7 @@ fun CoachBanner(
         } < Dimens.roomyScreen
     Column(
         modifier
-            .background(KevColors.Indigo.copy(alpha = BACKGROUND_ALPHA), shape)
-            .border(Dimens.border, KevColors.Gold.copy(alpha = BORDER_ALPHA), shape)
+            .ndopPiece(raised = false)
             .heightIn(min = if (compact) Dimens.coachBannerCompact else Dimens.coachBanner)
             .padding(horizontal = Spacing.l, vertical = Spacing.s)
             .testTag("coach")
@@ -79,6 +78,3 @@ fun CoachBanner(
         }
     }
 }
-
-private const val BACKGROUND_ALPHA = 0.9f
-private const val BORDER_ALPHA = 0.5f

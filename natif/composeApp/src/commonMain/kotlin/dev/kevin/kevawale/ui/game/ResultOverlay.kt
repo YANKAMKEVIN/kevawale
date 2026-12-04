@@ -67,6 +67,8 @@ import dev.kevin.kevawale.ui.components.AppButton
 import dev.kevin.kevawale.ui.components.ButtonStyle
 import dev.kevin.kevawale.ui.components.Portrait
 import dev.kevin.kevawale.ui.components.StarRow
+import dev.kevin.kevawale.ui.components.ndopMotif
+import dev.kevin.kevawale.ui.components.ndopPiece
 import dev.kevin.kevawale.ui.text.goalText
 import dev.kevin.kevawale.ui.text.playerName
 import dev.kevin.kevawale.ui.text.reasonText
@@ -99,7 +101,6 @@ fun ResultOverlay(
         contentAlignment = Alignment.Center,
     ) {
         if (result.celebrate) SeedRain(Modifier.fillMaxSize())
-        val shape = RoundedCornerShape(Dimens.dialogRadius)
         Column(
             modifier =
                 Modifier
@@ -110,8 +111,8 @@ fun ResultOverlay(
                         alpha = appear.value.coerceIn(0f, 1f)
                         scaleX = 0.9f + 0.1f * appear.value
                         scaleY = 0.9f + 0.1f * appear.value
-                    }.background(Brush.verticalGradient(listOf(Color(0xF52C170C), Color(0xFA120A06))), shape)
-                    .border(Dimens.border, KevColors.Gold.copy(alpha = 0.6f), shape)
+                    }.ndopPiece()
+                    .ndopMotif(DIALOG_MOTIF)
                     .padding(Spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -138,7 +139,7 @@ private fun ResultDetails(result: ResultUiState) {
     }
     Text(
         title(result),
-        style = KevTheme.type.title.copy(color = if (result.kind == ResultKind.DEFEAT) KevColors.Ivory else KevColors.GoldLight),
+        style = KevTheme.type.title.copy(color = if (result.kind == ResultKind.DEFEAT) KevColors.Ivory else KevColors.Seed),
         modifier = Modifier.semantics { heading() }.testTag("verdict"),
     )
     Scores(result)
@@ -270,3 +271,6 @@ private fun Scores(r: ResultUiState) {
 }
 
 private const val COUNT_MS = 900
+
+/** Le motif ndop reste discret sous le texte du bordereau de résultat. */
+private const val DIALOG_MOTIF = 0.16f

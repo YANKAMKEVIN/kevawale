@@ -47,6 +47,7 @@ import dev.kevin.kevawale.ui.components.AppButton
 import dev.kevin.kevawale.ui.components.ButtonStyle
 import dev.kevin.kevawale.ui.components.ScreenBackground
 import dev.kevin.kevawale.ui.components.ScreenHeader
+import dev.kevin.kevawale.ui.components.ndopPiece
 import dev.kevin.kevawale.ui.text.streakLine
 import dev.kevin.kevawale.ui.theme.Dimens
 import dev.kevin.kevawale.ui.theme.KevAwaleTheme
@@ -117,13 +118,11 @@ private fun Instruction(state: DailyUiState) {
                 }
             DailyPhase.SOLVED -> stringResource(if (state.alreadyDone) Res.string.daily_already else Res.string.daily_solved, state.best)
         }
-    val shape = RoundedCornerShape(Dimens.cardRadius)
     Box(
         Modifier
             .widthIn(max = Dimens.contentMaxWidth)
             .fillMaxWidth()
-            .background(KevColors.Indigo.copy(alpha = BANNER_ALPHA), shape)
-            .border(Dimens.border, (if (solved) KevColors.GoldLight else KevColors.Gold).copy(alpha = BORDER_ALPHA), shape)
+            .ndopPiece(raised = false, accent = if (solved) KevColors.Seed else null)
             .heightIn(min = Dimens.coachBannerCompact + Spacing.l)
             .padding(horizontal = Spacing.l, vertical = Spacing.s)
             .testTag("coup-consigne")
@@ -132,7 +131,7 @@ private fun Instruction(state: DailyUiState) {
     ) {
         Text(
             text,
-            style = KevTheme.type.body.copy(color = if (solved) KevColors.GoldLight else KevColors.Ivory),
+            style = KevTheme.type.body.copy(color = if (solved) KevColors.Seed else KevColors.Ivory),
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag("coup-${state.phase.name.lowercase()}"),
         )
@@ -167,9 +166,6 @@ private fun Footer(
         }
     }
 }
-
-private const val BANNER_ALPHA = 0.9f
-private const val BORDER_ALPHA = 0.6f
 
 @Preview
 @Composable

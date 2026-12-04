@@ -49,6 +49,30 @@ class QualityGridTest {
     }
 
     @Test
+    fun `le pagne ndop - tout ce qui est ecrit sur le tissu se lit`() {
+        val cloths = listOf(KevColors.Ndop, KevColors.NdopNight)
+        val onCloth =
+            mapOf(
+                "écru" to KevColors.Ecru,
+                "note écrue" to KevColors.Ecru.copy(alpha = 0.88f),
+                "graine" to KevColors.Seed,
+                "jade (fait)" to KevColors.Jade,
+                "ivoire atténué" to KevColors.IvoryDim,
+            )
+        for ((name, text) in onCloth) {
+            for (bg in cloths) {
+                val c = contrast(text, bg)
+                assertTrue(c >= ColorMath.TEXT_CONTRAST, "$name sur ${bg.argb().toString(HEX)} : contraste $c")
+            }
+        }
+        // La bande claire : indigo brodé sur écru ; l'écusson « Nouveau » : indigo sur graine.
+        assertTrue(contrast(KevColors.Ndop, KevColors.Ecru) >= ColorMath.TEXT_CONTRAST)
+        assertTrue(contrast(KevColors.Ndop, KevColors.Seed) >= ColorMath.TEXT_CONTRAST)
+        // Le titre brodé : écru sur ses pièces d'indigo.
+        assertTrue(contrast(KevColors.Ecru, KevColors.Ndop) >= ColorMath.TEXT_CONTRAST)
+    }
+
+    @Test
     fun `le texte du bouton d'action se lit d'un bout a l'autre du degrade d'or`() {
         for (gold in listOf(KevColors.GoldLight, KevColors.Gold, KevColors.GoldDeep)) {
             val c = contrast(KevColors.Ebony, gold)

@@ -42,7 +42,7 @@ fun PauseSheet(
     ModalBottomSheet(
         onDismissRequest = onResume,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = KevColors.Ebony2,
+        containerColor = KevColors.Ndop,
         scrimColor = KevColors.Scrim,
         modifier = Modifier.testTag("pause"),
     ) {

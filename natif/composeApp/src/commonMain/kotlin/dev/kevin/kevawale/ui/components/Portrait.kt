@@ -41,7 +41,7 @@ fun Portrait(
                 .shadow(if (glow) Spacing.l else Spacing.s, CircleShape, ambientColor = accent, spotColor = accent)
                 .clip(CircleShape)
                 .background(Brush.radialGradient(listOf(accent, accent.copy(alpha = 0.55f), KevColors.Ebony)))
-                .border(size / BORDER_RATIO, Brush.verticalGradient(listOf(KevColors.GoldLight, accent, KevColors.GoldDeep)), CircleShape),
+                .border(size / BORDER_RATIO, Brush.verticalGradient(listOf(KevColors.Seed, accent, KevColors.GoldDeep)), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (res != null) {

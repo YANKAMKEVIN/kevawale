@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,21 +40,19 @@ fun <T> Segmented(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(CircleShape)
-                .background(Color(0xCC1D110A))
-                .border(Dimens.border, KevColors.Gold.copy(alpha = 0.4f), CircleShape)
+                .ndopPiece(fill = KevColors.NdopNight, raised = false, stitch = KevColors.Ecru.copy(alpha = SEGMENT_STITCH))
                 .padding(Spacing.xs)
                 .selectableGroup(),
     ) {
         options.forEachIndexed { i, (label, value) ->
             val on = value == selected
-            val bg by animateColorAsState(if (on) KevColors.Gold else Color.Transparent)
+            val bg by animateColorAsState(if (on) KevColors.Ecru else Color.Transparent)
             Box(
                 modifier =
                     Modifier
                         .weight(1f)
                         .heightIn(min = Dimens.buttonHeightSmall)
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(Dimens.clothCorner))
                         .background(bg)
                         .selectable(selected = on, role = Role.RadioButton) {
                             if (!on) {
@@ -63,8 +62,10 @@ fun <T> Segmented(
                         }.testTag("$tagPrefix-$i"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, style = KevTheme.type.button.copy(color = if (on) KevColors.Ebony else KevColors.IvoryDim))
+                Text(label, style = KevTheme.type.button.copy(color = if (on) KevColors.Ndop else KevColors.IvoryDim))
             }
         }
     }
 }
+
+private const val SEGMENT_STITCH = 0.4f

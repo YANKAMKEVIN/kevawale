@@ -38,6 +38,7 @@ import dev.kevin.kevawale.resources.toast_must_feed
 import dev.kevin.kevawale.resources.toast_not_your_pit
 import dev.kevin.kevawale.resources.toast_not_your_turn
 import dev.kevin.kevawale.resources.toast_stalled
+import dev.kevin.kevawale.ui.components.ndopPiece
 import dev.kevin.kevawale.ui.text.playerName
 import dev.kevin.kevawale.ui.theme.Dimens
 import dev.kevin.kevawale.ui.theme.KevColors
@@ -69,18 +70,16 @@ fun GameToast(
             fadeOut() + scaleOut(targetScale = 0.95f),
     ) {
         val t = shown ?: return@AnimatedVisibility
-        val bg = if (t.isInfo) KevColors.Indigo.copy(alpha = 0.92f) else Color(0xF23C2010)
+        val bg = if (t.isInfo) KevColors.Ndop else KevColors.NdopNight
         Text(
             text = toastText(t.message),
-            style = KevTheme.type.button.copy(color = if (t.isInfo) KevColors.Ivory else KevColors.GoldLight),
+            style = KevTheme.type.button.copy(color = if (t.isInfo) KevColors.Ivory else KevColors.Seed),
             textAlign = TextAlign.Center,
             modifier =
                 Modifier
                     .widthIn(max = Dimens.contentMaxWidth)
                     .padding(horizontal = Spacing.xl)
-                    .clip(CircleShape)
-                    .background(bg)
-                    .border(Dimens.border, KevColors.Gold.copy(alpha = 0.6f), CircleShape)
+                    .ndopPiece(fill = bg, raised = false)
                     .padding(horizontal = Spacing.xl, vertical = Spacing.m)
                     .testTag("bandeau")
                     .semantics { liveRegion = LiveRegionMode.Polite },

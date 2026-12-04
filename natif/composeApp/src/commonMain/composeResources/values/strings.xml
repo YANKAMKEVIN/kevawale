@@ -6,7 +6,7 @@
     <string name="title_resume">Reprendre la partie</string>
     <string name="title_rules">Règles</string>
     <string name="title_settings">Réglages</string>
-    <string name="title_footnote">Awalé, variante abapa · v%1$s</string>
+    <string name="title_footnote">De Ebolowa à Foumban · variante abapa · v%1$s</string>
     <string name="back">Retour</string>
 
     <!-- Route des Maîtres -->
@@ -285,4 +285,19 @@
     <string name="online_rematch_asked">%1$s veut sa revanche !</string>
     <string name="online_rematch_waiting">Revanche demandée. On attend %1$s…</string>
     <string name="online_leave">Quitter le salon</string>
+    <string name="title_over">Le jeu des semailles</string>
+    <string name="title_kev">Kev</string>
+    <string name="title_awale">awalé</string>
+    <string name="band_sow">Semer</string>
+    <string name="band_resume">Reprendre</string>
+    <string name="band_resume_note">Ta partie t’attend sur la natte</string>
+    <string name="band_first_note">Première partie · %1$s, %2$s</string>
+    <string name="band_sow_note">Route des Maîtres · étape %1$d, %2$s</string>
+    <string name="band_route">La Route des Maîtres</string>
+    <string name="band_route_note">Étape %1$d sur %2$d</string>
+    <string name="band_route_note_stars">Étape %1$d sur %2$d · %3$d ★</string>
+    <string name="band_quick">Partie rapide</string>
+    <string name="band_quick_note">%1$d forces au choix</string>
+    <string name="band_duo">À deux sur la natte</string>
+    <string name="band_duo_note">Sur ce téléphone ou à distance</string>
 </resources>

@@ -61,7 +61,7 @@ fun SeedRain(modifier: Modifier = Modifier) {
         val t = (now.longValue - start.longValue.coerceAtLeast(0)) / 1000f
         val body =
             Brush.radialGradient(
-                listOf(KevColors.GoldLight, KevColors.Gold, KevColors.GoldDeep),
+                listOf(KevColors.Seed, KevColors.Seed, KevColors.GoldDeep),
                 center = Offset(-2f, -2f),
                 radius = 12f,
             )

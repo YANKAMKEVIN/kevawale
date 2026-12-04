@@ -47,7 +47,7 @@ fun StarRow(
             Icon(
                 KevIcons.Star,
                 contentDescription = null,
-                tint = if (on) KevColors.GoldLight else KevColors.IvoryFaint.copy(alpha = 0.18f),
+                tint = if (on) KevColors.Seed else KevColors.IvoryFaint.copy(alpha = 0.18f),
                 modifier =
                     Modifier.size(size).graphicsLayer {
                         scaleX = if (on) scale.value else 1f
