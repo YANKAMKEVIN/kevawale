@@ -1,7 +1,7 @@
 import { LEVELS } from '../ai/search';
 import type { Player } from '../core/rules';
 import type { SaveData, Settings, AnimSpeed } from '../save/schema';
-import { h, painting } from './dom';
+import { h } from './dom';
 import { ICONS } from './icons';
 
 export function header(title: string, sub: string | null, onBack: () => void): HTMLElement {
@@ -10,38 +10,6 @@ export function header(title: string, sub: string | null, onBack: () => void): H
     {},
     h('button.icon-btn', { 'aria-label': 'Retour', html: ICONS.back, onclick: onBack, 'data-action': 'retour' }),
     h('div', {}, h('h2', {}, title), sub ? h('div.sub', {}, sub) : null),
-  );
-}
-
-export interface TitleActions {
-  resume: (() => void) | null;
-  /** Premier lancement : un seul toucher pour jouer contre le premier Maître. */
-  first: (() => void) | null;
-  campaign: () => void;
-  quick: () => void;
-  duo: () => void;
-  rules: () => void;
-  settings: () => void;
-}
-
-export function titleScreen(a: TitleActions, version: string, stars: number): HTMLElement {
-  const art = painting('titre', 'title-art', '', '');
-  return h(
-    'div.screen.title-screen',
-    { 'data-screen': 'titre' },
-    art,
-    h('div.logo', {}, h('h1', {}, 'Kevawalé'), h('div.ornament'), h('div.tagline', {}, 'Le jeu des semailles, de Ebolowa à Foumban')),
-    h(
-      'nav.menu',
-      {},
-      a.resume ? h('button.btn.primary', { onclick: a.resume, 'data-action': 'reprendre' }, 'Reprendre la partie') : null,
-      a.first && !a.resume ? h('button.btn.primary', { onclick: a.first, 'data-action': 'premiere-partie' }, 'Jouer') : null,
-      h('button.btn', { class: a.resume || a.first ? undefined : 'primary', onclick: a.campaign, 'data-action': 'campagne' }, stars > 0 ? `La Route des Maîtres · ${stars} ★` : 'La Route des Maîtres'),
-      h('button.btn', { onclick: a.quick, 'data-action': 'rapide' }, 'Partie rapide'),
-      h('button.btn', { onclick: a.duo, 'data-action': 'duo' }, 'Deux joueurs'),
-      h('div', { style: 'display:flex;gap:12px' }, h('button.btn.ghost', { style: 'flex:1', onclick: a.rules, 'data-action': 'regles' }, 'Règles'), h('button.btn.ghost', { style: 'flex:1', onclick: a.settings, 'data-action': 'reglages' }, 'Réglages')),
-    ),
-    h('div.footnote', {}, `Awalé, variante abapa · v${version}`),
   );
 }
 

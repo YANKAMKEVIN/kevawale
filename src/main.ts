@@ -1,17 +1,17 @@
-import '@fontsource/cormorant-garamond/600.css';
-import '@fontsource/cormorant-garamond/700.css';
-import '@fontsource/cormorant-garamond/600-italic.css';
+import '@fontsource/caprasimo/latin-400.css';
+import '@fontsource/caprasimo/latin-ext-400.css';
 import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import './ui/style.css';
+import './ui/ndop.css';
 import { levelProfile, LEVELS } from './ai/search';
 import type { AiProfile } from './ai/search';
 import { AiClient } from './ai/client';
 import { audio } from './audio/audio';
 import { MASTERS, MASTER_BY_ID } from './campaign/masters';
 import type { Master } from './campaign/masters';
-import { isNewcomer, recordCampaign, recordQuick, totalStars } from './campaign/progress';
+import { isNewcomer, recordCampaign, recordQuick } from './campaign/progress';
 import type { CampaignUpdate } from './campaign/progress';
 import { legalMoves } from './core/rules';
 import type { Outcome, Player } from './core/rules';
@@ -22,7 +22,8 @@ import { browserStore, loadSave, writeSave } from './save/store';
 import type { SaveData } from './save/schema';
 import { asset, clear } from './ui/dom';
 import { campaignMap, endingScreen, masterIntro, pauseDialog, resultDialog } from './ui/campaign';
-import { quickSetup, rulesScreen, settingsScreen, titleScreen } from './ui/menus';
+import { quickSetup, rulesScreen, settingsScreen } from './ui/menus';
+import { titleScreen } from './ui/titre';
 import { initNatif, isNative } from './native/natif';
 import { BOUTONS_RETOUR, type ActionRetour, type EtatRetour } from './native/retour';
 import { countUp, seedRain } from './ui/celebrate';
@@ -105,7 +106,7 @@ function home(): void {
           ),
       },
       __APP_VERSION__,
-      totalStars(save),
+      save,
     ),
   );
 }
