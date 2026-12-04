@@ -139,7 +139,15 @@ try {
   // Pause au doigt, « Quitter (partie gardée) », reprise proposée au titre, puis sortie.
   await retourVers(page, 'retour en partie : pause', () => !!document.querySelector('[data-screen=pause]'));
   await tapOn(page, '[data-screen=pause] [data-action=quitter]');
-  await until(page, 'titre après « Quitter »', () => document.getElementById('app').dataset.screen === 'titre', 8000);
+  if (!(await until(page, 'titre après « Quitter »', () => document.getElementById('app').dataset.screen === 'titre', 8000))) {
+    // État de la page au moment de l'échec, pour savoir si le toucher a manqué le bouton ou si l'accueil n'a pas pu s'afficher.
+    const etat = await page.evaluate(() => {
+      const b = document.querySelector('[data-screen=pause] [data-action=quitter]');
+      const r = b?.getBoundingClientRect();
+      return { ecran: document.getElementById('app').dataset.screen, pause: !!document.querySelector('[data-screen=pause]'), bouton: r ? [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] : null, vue: [innerWidth, innerHeight, devicePixelRatio], haut: window.visualViewport?.offsetTop ?? 0 };
+    });
+    console.log(`      état : ${JSON.stringify(etat)}`);
+  }
   check(await page.evaluate(() => !!document.querySelector('[data-action=reprendre]')), 'partie gardée : « Reprendre la partie » proposé au titre');
   await sleep(800);
   await back();
