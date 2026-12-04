@@ -23,7 +23,7 @@ class TitleClothTest {
     }
 
     @Test
-    fun `une seule bande claire, toujours la premiere, et les autres dans l'ordre du web`() {
+    fun `une seule bande claire - toujours la premiere - et les autres dans l'ordre du web`() {
         for (p in listOf(Progress(), Progress(tutorialSeen = true), Progress(current = saved()))) {
             val bands = TitleCloth.of(p).bands
             assertEquals(1, bands.count { it.main })
@@ -40,7 +40,7 @@ class TitleClothTest {
     }
 
     @Test
-    fun `apres le premier Maitre, la bande claire seme a l'etape suivante et compte les etoiles`() {
+    fun `apres le premier Maitre - la bande claire seme a l'etape suivante et compte les etoiles`() {
         val p = Progress(tutorialSeen = true, campaign = mapOf("ngo" to won(stars = 2)))
         val cloth = TitleCloth.of(p)
         assertEquals(Kind.SOW, cloth.main.kind)
@@ -51,7 +51,7 @@ class TitleClothTest {
     }
 
     @Test
-    fun `la Route parcourue en entier - l'etape nomme le Maitre ou il reste une etoile, sinon le dernier`() {
+    fun `la Route parcourue en entier - l'etape nomme le Maitre ou il reste une etoile - sinon le dernier`() {
         val allButOne = Masters.ALL.associate { it.id to won(stars = 3) } + (Masters.ALL[3].id to won(stars = 2))
         assertEquals(4, TitleCloth.stage(Progress(tutorialSeen = true, campaign = allButOne)).number)
         val all = Masters.ALL.associate { it.id to won(stars = 3) }
