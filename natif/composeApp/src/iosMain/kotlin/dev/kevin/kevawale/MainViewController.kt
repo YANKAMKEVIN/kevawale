@@ -1,6 +1,7 @@
 package dev.kevin.kevawale
 
 import androidx.compose.ui.window.ComposeUIViewController
+import dev.kevin.kevawale.data.online.OnlineService
 import dev.kevin.kevawale.di.appModules
 import dev.kevin.kevawale.presentation.AppConfig
 import dev.kevin.kit.ui.IosHaptics
@@ -44,7 +45,7 @@ private fun startGame() {
             utcOffsetSeconds = ::utcOffsetSeconds,
         )
     val services = PlatformServices(IosStore(), IosHaptics(), IosSounds(), edgeSwipeBack = true)
-    startKoin { modules(appModules(services, config)) }
+    startKoin { modules(appModules(services, config, OnlineService.rooms())) }
 }
 
 /** Décalage du fuseau du téléphone, pour savoir quel jour on est (coup du jour). */
