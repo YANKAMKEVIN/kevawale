@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import dev.kevin.kevawale.App
+import dev.kevin.kevawale.data.online.OnlineService
 import dev.kevin.kevawale.di.appModules
 import dev.kevin.kevawale.presentation.AppConfig
 import dev.kevin.kit.ui.AndroidHaptics
@@ -58,7 +59,7 @@ class MainActivity : ComponentActivity() {
             if (GlobalContext.getOrNull() != null) return
             val services =
                 PlatformServices(AndroidStore(context, STORE), AndroidHaptics(context), AndroidSounds(context), edgeSwipeBack = false)
-            startKoin { modules(appModules(services, config)) }
+            startKoin { modules(appModules(services, config, OnlineService.rooms())) }
         }
     }
 }

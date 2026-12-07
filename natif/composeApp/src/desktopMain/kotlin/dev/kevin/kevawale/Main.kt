@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import dev.kevin.kevawale.data.online.OnlineService
 import dev.kevin.kevawale.di.appModules
 import dev.kevin.kevawale.presentation.AppConfig
 import dev.kevin.kit.save.MemoryStore
@@ -21,7 +22,7 @@ fun main() {
             utcOffsetSeconds = { TimeZone.getDefault().getOffset(System.currentTimeMillis()) / MILLIS },
         )
     startKoin {
-        modules(appModules(PlatformServices(MemoryStore(), NoHaptics, NoSounds, edgeSwipeBack = false), config))
+        modules(appModules(PlatformServices(MemoryStore(), NoHaptics, NoSounds, edgeSwipeBack = false), config, OnlineService.rooms()))
     }
     application {
         Window(
