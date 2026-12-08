@@ -110,4 +110,42 @@ class RealtimeProtocolTest {
         t.reset()
         assertFalse(t.peerPresent)
     }
+
+    // Trames relevées telles quelles sur le vrai service (projet kevawale), deux téléphones A puis B.
+    @Test
+    fun `trames reelles du service - entree - presence - diffusion - battement`() {
+        val b = RealtimeProtocol("TEST42", presenceKey = "B")
+        b.join(accessToken = "cle")
+        val tracker = PresenceTracker("B")
+        val topic = "\"topic\":\"realtime:kevawale:TEST42\""
+        assertEquals(
+            RealtimeFrame.Joined(ok = true),
+            b.read("""{"ref":"1","event":"phx_reply","payload":{"status":"ok","response":{"postgres_changes":[]}},$topic}"""),
+        )
+        val selfDiff =
+            b.read(
+                """{"ref":null,"event":"presence_diff","payload":{"joins":{"B":{"metas":[{"phx_ref":"x","at":1}]}},"leaves":{}},$topic}""",
+            )
+        assertNull(tracker.apply(selfDiff))
+        assertEquals(
+            RealtimeFrame.Ignored,
+            b.read("""{"ref":"2","event":"phx_reply","payload":{"status":"ok","response":{}},$topic}"""),
+        )
+        val state =
+            b.read(
+                """{"ref":null,"event":"presence_state","payload":{"A":{"metas":[{"phx_ref":"y","at":1}]},""" +
+                    """"B":{"metas":[{"phx_ref":"x","at":1}]}},$topic}""",
+            )
+        assertEquals(true, tracker.apply(state))
+        assertEquals(
+            RealtimeFrame.Broadcast("kev1|hello"),
+            b.read(
+                """{"ref":null,"event":"broadcast","payload":{"event":"msg","payload":{"text":"kev1|hello"},"type":"broadcast"},$topic}""",
+            ),
+        )
+        assertEquals(
+            RealtimeFrame.Ignored,
+            b.read("""{"ref":"4","event":"phx_reply","payload":{"status":"ok","response":{}},"topic":"phoenix"}"""),
+        )
+    }
 }
