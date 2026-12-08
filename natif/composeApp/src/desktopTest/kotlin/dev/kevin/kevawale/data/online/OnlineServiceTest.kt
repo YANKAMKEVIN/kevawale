@@ -21,4 +21,10 @@ class OnlineServiceTest {
         assertIs<RealtimeRooms>(rooms)
         assertTrue(rooms.available)
     }
+
+    @Test
+    fun `le projet Supabase du jeu est renseigné`() {
+        assertTrue(OnlineService.PROJECT_URL.startsWith("https://") && OnlineService.PROJECT_URL.endsWith(".supabase.co"))
+        assertIs<RealtimeRooms>(OnlineService.rooms())
+    }
 }

@@ -14,8 +14,12 @@ import kotlinx.coroutines.SupervisorJob
  * Tant que l'adresse ou la clé manque, le jeu en ligne reste indisponible proprement.
  */
 object OnlineService {
-    const val PROJECT_URL: String = ""
-    const val ANON_KEY: String = ""
+    const val PROJECT_URL: String = "https://osqwnhpakqoxjsdlorfa.supabase.co"
+    const val ANON_KEY: String =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
+            "eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9zcXduaHBha3FveGpzZGxvcmZhIiwicm9sZS" +
+            "I6ImFub24iLCJpYXQiOjE3OTY3Mzk4MTYsImV4cCI6MjExMjMxNTgxNn0." +
+            "BV9XW5OaMy1C4piSHv5CfYfNQV-LQ5Nc4yZQL6nSWoo"
 
     fun rooms(
         projectUrl: String = PROJECT_URL,
