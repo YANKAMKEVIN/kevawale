@@ -40,7 +40,19 @@ sealed interface PlayerLabel {
     /** L'ami en ligne, sur son propre téléphone. */
     data class Friend(
         val name: String,
+        val presence: FriendPresence = FriendPresence.ONLINE,
     ) : PlayerLabel
+}
+
+/** Où en est l'ami en ligne, vu de ce téléphone. */
+enum class FriendPresence {
+    ONLINE,
+
+    /** Hors ligne pour l'instant (son réseau ou le nôtre) : la partie reprendra à son retour. */
+    AWAY,
+
+    /** Il a quitté le salon : la partie ne peut plus continuer. */
+    LEFT,
 }
 
 data class PlayerUiState(

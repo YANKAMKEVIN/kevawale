@@ -65,7 +65,14 @@ class TwoPlayersViewModel(
             is TwoPlayersEvent.CodeChanged -> codeChanged(event.code)
             TwoPlayersEvent.JoinConfirmed -> join()
             TwoPlayersEvent.CancelClicked -> cancel()
-            TwoPlayersEvent.BackClicked -> if (local.value.step == LobbyStep.CHOOSE) deps.navigator.back() else cancel()
+            TwoPlayersEvent.BackClicked ->
+                if (local.value.step == LobbyStep.CHOOSE) {
+                    // Le nom tapé est gardé même si on repart sans ouvrir de salon.
+                    myName()
+                    deps.navigator.back()
+                } else {
+                    cancel()
+                }
             TwoPlayersEvent.ReplaceConfirmed -> guard.confirm()
             TwoPlayersEvent.ReplaceDismissed -> guard.dismiss()
         }

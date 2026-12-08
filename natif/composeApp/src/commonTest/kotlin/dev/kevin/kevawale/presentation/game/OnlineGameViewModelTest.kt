@@ -214,6 +214,25 @@ class OnlineGameViewModelTest {
             val online = assertNotNull(host.state().online)
             assertTrue(online.opponentLeft)
             assertTrue(online.isInterrupted)
+            // L'ami parti : sa carte le dit, et plus personne ne joue dans le vide.
+            assertEquals(PlayerLabel.Friend("Awa", FriendPresence.LEFT), host.state().players[1].label)
+            assertFalse(host.myTurn())
+            assertTrue(host.state().players.none { it.status == PlayerStatus.YOUR_TURN })
+            val before = host.state().board.position
+            host.vm!!.onEvent(GameEvent.PitTapped(0))
+            assertEquals(before, host.state().board.position)
+        }
+
+    @Test
+    fun `la carte de l'ami suit sa presence - en ligne - hors ligne - parti`() =
+        withMain {
+            val (host, _) = start()
+            val game = OnlineGame(host.room)
+            val here = host.room.state.value
+            assertEquals(FriendPresence.ONLINE, game.presence(here))
+            assertEquals(FriendPresence.AWAY, game.presence(here.copy(opponentPresent = false)))
+            assertEquals(FriendPresence.AWAY, game.presence(here.copy(connected = false)))
+            assertEquals(FriendPresence.LEFT, game.presence(here.copy(opponentPresent = false, opponentLeft = true)))
         }
 
     @Test

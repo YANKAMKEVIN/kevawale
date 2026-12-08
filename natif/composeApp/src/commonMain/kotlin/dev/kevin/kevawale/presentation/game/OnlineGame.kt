@@ -53,6 +53,17 @@ class OnlineGame(
             remote = true,
         )
 
+    /** L'ami tel que sa carte le montre : en ligne, hors ligne, ou parti pour de bon. */
+    fun presence(s: RoomState = room.state.value): FriendPresence =
+        when {
+            s.opponentLeft -> FriendPresence.LEFT
+            !s.connected || !s.opponentPresent -> FriendPresence.AWAY
+            else -> FriendPresence.ONLINE
+        }
+
+    /** L'ami a quitté le salon : plus personne pour répondre, on ne joue plus. */
+    val abandoned: Boolean get() = room.state.value.opponentLeft
+
     fun ui(s: RoomState): OnlineUiState =
         OnlineUiState(
             opponentPresent = s.opponentPresent,

@@ -222,7 +222,7 @@ class GameViewModel(
     /** Recalcule tout ce qui dépend du tour : cartes des joueurs, cases jouables, boutons. */
     private fun refresh(thinking: Player? = null) {
         val st = match.state
-        val human = match.isHumanTurn() && !busy
+        val human = match.isHumanTurn() && !busy && online?.abandoned != true
         tip = if (coaching && human) Coach.tip(st, learned) else null
         val coachedPit = tip?.pit
         // Leçon avec un geste : une seule case éclairée, le reste éteint.
@@ -267,7 +267,9 @@ class GameViewModel(
         thinking: Player?,
     ): PlayerUiState {
         val active = match.outcome == null && match.state.turn.index == i
+        val label = p.label
         return p.copy(
+            label = if (label is PlayerLabel.Friend && online != null) label.copy(presence = online.presence()) else label,
             isActive = active,
             status =
                 when {
@@ -309,7 +311,8 @@ class GameViewModel(
     }
 
     private fun humanMove(pit: Int) {
-        if (_state.value.isPaused) return
+        // L'ami parti, la partie s'arrête là : le bandeau le dit déjà.
+        if (_state.value.isPaused || online?.abandoned == true) return
         // Un coup qu'on ne peut pas jouer n'est jamais ignoré en silence : le jeu dit pourquoi.
         if (busy || !match.isHumanTurn() || !match.canPlay(pit) || pit !in _state.value.board.legal) return explainBlocked(pit)
         if (coaching) {
@@ -476,6 +479,8 @@ class GameViewModel(
     private fun onRoom(s: RoomState) {
         val o = online ?: return
         _state.update { it.copy(online = o.ui(s)) }
+        // Les cartes suivent la présence de l'ami (en ligne, hors ligne, parti).
+        if (!busy && !detached) refresh()
         // Salon fermé (on l'a quitté) : plus rien à rejouer, surtout pas une « nouvelle » partie vide.
         if (busy || detached || s.phase != RoomPhase.PLAYING) return
         when (val cue = o.cue(s, match)) {
