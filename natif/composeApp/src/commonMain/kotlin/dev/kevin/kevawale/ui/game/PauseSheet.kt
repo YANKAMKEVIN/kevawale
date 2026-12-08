@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import dev.kevin.kevawale.resources.Res
+import dev.kevin.kevawale.resources.online_leave
 import dev.kevin.kevawale.resources.pause_quit
 import dev.kevin.kevawale.resources.pause_resign
 import dev.kevin.kevawale.resources.pause_restart
@@ -33,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PauseSheet(
     canResign: Boolean,
-    canRestart: Boolean,
+    online: Boolean,
     onResume: () -> Unit,
     onRestart: () -> Unit,
     onResign: () -> Unit,
@@ -58,9 +59,15 @@ fun PauseSheet(
             Text(stringResource(Res.string.pause_title), style = KevTheme.type.title)
             val w = Modifier.fillMaxWidth().widthIn(max = Dimens.menuMaxWidth)
             AppButton(stringResource(Res.string.pause_resume), onResume, w.testTag("continuer"), ButtonStyle.PRIMARY)
-            if (canRestart) AppButton(stringResource(Res.string.pause_restart), onRestart, w.testTag("recommencer"))
+            if (!online) AppButton(stringResource(Res.string.pause_restart), onRestart, w.testTag("recommencer"))
             if (canResign) AppButton(stringResource(Res.string.pause_resign), onResign, w.testTag("abandonner"))
-            AppButton(stringResource(Res.string.pause_quit), onQuit, w.testTag("quitter"), ButtonStyle.GHOST)
+            // En ligne, rien n'est gardé : on quitte le salon et l'ami en est prévenu.
+            AppButton(
+                stringResource(if (online) Res.string.online_leave else Res.string.pause_quit),
+                onQuit,
+                w.testTag("quitter"),
+                ButtonStyle.GHOST,
+            )
         }
     }
 }

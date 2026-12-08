@@ -106,4 +106,14 @@ class TwoPlayersViewModelTest {
             guest.join(room.state.value.code!!, "Awa")
             assertEquals(TwoPlayersViewModel.DEFAULT_NAME, guest.state.value.opponentName)
         }
+
+    @Test
+    fun `le nom tape est garde meme si on repart sans ouvrir de salon`() =
+        withMain {
+            val repo = FakeProgressRepository()
+            val vm = twoPlayersViewModel(repo, nav(), room())
+            vm.onEvent(TwoPlayersEvent.NameChanged("Emu"))
+            vm.onEvent(TwoPlayersEvent.BackClicked)
+            assertEquals("Emu", repo.progress.value.playerName)
+        }
 }

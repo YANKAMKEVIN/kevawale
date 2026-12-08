@@ -108,7 +108,7 @@ fun GameScreenContent(
         if (state.isPaused) {
             PauseSheet(
                 canResign = state.canResign,
-                canRestart = state.online == null,
+                online = state.online != null,
                 onResume = { onEvent(GameEvent.ResumeClicked) },
                 onRestart = { onEvent(GameEvent.RestartClicked) },
                 onResign = { onEvent(GameEvent.ResignClicked) },
