@@ -3,6 +3,8 @@ import { computeLayout, hitPit } from './layout';
 import type { Layout } from './layout';
 import { PALETTE, makeSeedSprites, paintBoard, roundRect } from './paint';
 import { SeedField } from './seeds';
+import { BOND_MS, ampleur, bond } from './prise';
+import { ScenePrise } from './scene-prise';
 import type { SeedEvent, Timing } from './seeds';
 
 interface Particle {
@@ -45,6 +47,12 @@ export class BoardView {
   private hintPit = -1;
   private hintUntil = 0;
   private guide = -1;
+  // La prise : ondes sur les cases prises, « +N » qui s'envolent, bonds des greniers, secousse.
+  private readonly scene = new ScenePrise();
+  private bonds: [number, number] = [-1e9, -1e9];
+  private vus: [number, number] = [0, 0];
+  /** Mouvement réduit : pas de secousse (les autres effets restent brefs). */
+  reduced = false;
   insets = { top: 0, bottom: 0 };
   onPick: ((pit: number) => void) | null = null;
   onEvent: ((e: SeedEvent) => void) | null = null;
@@ -101,6 +109,8 @@ export class BoardView {
     this.lastFrom = -1;
     this.lastPath = [];
     this.particles = [];
+    this.scene.reset();
+    this.vus = [this.field.count(12), this.field.count(13)];
     this.dirty = true;
   }
 
@@ -122,6 +132,8 @@ export class BoardView {
     this.hover = this.pressed = -1;
     this.hintPit = -1;
     this.dirty = true;
+    this.vus = [this.field.count(12), this.field.count(13)];
+    this.scene.force = ampleur({ cases: r.captures.length, graines: r.captures.reduce((a, c) => a + c.seeds, 0) });
     await this.field.animate(r, mover, performance.now(), t);
     this.dirty = true;
   }
@@ -148,9 +160,11 @@ export class BoardView {
 
   private handleEvent(e: SeedEvent): void {
     if (e.kind === 'capture') {
-      this.flash.set(e.pit, performance.now());
+      const now = performance.now();
+      this.flash.set(e.pit, now);
+      this.scene.prise(e.pit, e.seeds, e.chain, now);
       const p = this.layout.pits[e.pit];
-      if (p) this.burst(p.x, p.y, 10 + e.seeds * 3);
+      if (p) this.burst(p.x, p.y, 14 + e.seeds * 4);
     } else if (e.kind === 'store') {
       const s = this.layout.stores[e.player];
       this.burst(s.x + s.w / 2, s.y + s.h / 2, 26);
@@ -225,7 +239,8 @@ export class BoardView {
     this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
     this.field.update(now, (e) => this.handleEvent(e));
-    const active = this.field.animating || this.particles.length > 0 || this.flash.size > 0 || this.legal.length > 0 || now < this.hintUntil;
+    const effets = this.scene.active(now) || now - Math.max(...this.bonds) < BOND_MS;
+    const active = this.field.animating || effets || this.particles.length > 0 || this.flash.size > 0 || this.legal.length > 0 || now < this.hintUntil;
     if (!active && !this.dirty) return;
     this.dirty = false;
     this.draw(now);
@@ -241,6 +256,8 @@ export class BoardView {
     const { ctx, layout: l } = this;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, l.w, l.h);
+    const choc = this.reduced ? { x: 0, y: 0 } : this.scene.choc(now);
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, choc.x * this.dpr, choc.y * this.dpr);
     if (!this.staticLayer) {
       const c = document.createElement('canvas');
       c.width = this.canvas.width;
@@ -257,6 +274,7 @@ export class BoardView {
     this.drawSeeds(now);
     this.drawLabels(now);
     this.drawParticles();
+    this.scene.draw(this.ctx, this.layout, now);
   }
 
   private drawHighlights(now: number): void {
@@ -401,13 +419,23 @@ export class BoardView {
     // Totaux des greniers : médaillon posé sur le rebord extérieur, pour ne pas cacher les graines.
     const big = Math.max(16, l.cell * 0.3);
     ctx.font = `800 ${big}px Nunito, system-ui, sans-serif`;
-    l.stores.forEach((s, i) => {
-      const n = this.field.count(12 + i);
+    l.stores.forEach((s, j) => {
+      const i = j as Player;
+      const n = this.field.animating ? this.field.landed(12 + i, now) : this.field.count(12 + i);
+      if (n > this.vus[i]) this.bonds[i] = now;
+      this.vus[i] = n;
       const cx = s.x + s.w / 2;
       let cy = s.y + s.h / 2;
       if (l.portrait) cy = i === 0 ? s.y + s.h + big * 0.15 : s.y - big * 0.15;
       else cy = i === 0 ? s.y + s.h + big * 0.1 : s.y - big * 0.1;
-      const rad = big * 0.95;
+      const k = bond(now - this.bonds[i]);
+      const rad = big * 0.95 * k;
+      if (k > 1) {
+        ctx.fillStyle = `rgba(255,214,120,${(k - 1) * 1.6})`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
       const g = ctx.createLinearGradient(cx, cy - rad, cx, cy + rad);
       g.addColorStop(0, '#f6dc94');
       g.addColorStop(0.55, '#d4a64a');
@@ -424,7 +452,9 @@ export class BoardView {
       ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.fillStyle = '#2a1608';
+      ctx.font = `800 ${big * k}px Nunito, system-ui, sans-serif`;
       ctx.fillText(String(n), cx, cy + big * 0.04);
+      ctx.font = `800 ${big}px Nunito, system-ui, sans-serif`;
     });
   }
 

@@ -6,6 +6,8 @@ import { audio } from '../audio/audio';
 import { BoardView } from '../render/view';
 import { TIMINGS } from '../render/seeds';
 import { MISE_EN_PLACE, caseGuide, plateauNeuf } from '../render/ceremonie';
+import { ampleur, titrePrise } from '../render/prise';
+import { reducedMotion } from '../ui/celebrate';
 import type { SeedEvent, Timing } from '../render/seeds';
 import { h, initials, painting } from '../ui/dom';
 import { ICONS } from '../ui/icons';
@@ -46,6 +48,8 @@ export class GameController {
   private undoBtn: HTMLButtonElement;
   private hintBtn: HTMLButtonElement;
   private busy = false;
+  /** Prise du coup en cours, annoncée au moment où la première case tombe. */
+  private prise: { mover: Player; cases: number; graines: number } | null = null;
   private destroyed = false;
   private turnToken = 0;
   private fedWarned = false;
@@ -77,6 +81,7 @@ export class GameController {
     this.view.previewFn = (pit) => (this.hooks.settings().preview ? preview(this.session.state, pit) : null);
     this.view.onPick = (pit) => void this.humanMove(pit);
     this.view.onEvent = (e) => this.onSeedEvent(e);
+    this.view.reduced = reducedMotion();
     this.canvasDown = () => this.dropHand();
     this.view.canvas.addEventListener('pointerdown', this.canvasDown);
     this.refresh();
@@ -234,11 +239,12 @@ export class GameController {
     const mover = owner(pit);
     const r = this.session.apply(pit);
     this.hooks.onPersist(this.session);
+    const graines = r.captures.reduce((a, c) => a + c.seeds, 0);
+    this.prise = graines > 0 ? { mover, cases: r.captures.length, graines } : null;
     await this.view.playMove(r, mover, this.timing());
     if (this.destroyed) return;
     if (!this.view.field.matches(r.state)) this.view.reset(r.state); // filet de sécurité
-    const gain = r.captures.reduce((a, c) => a + c.seeds, 0);
-    if (gain > 0) this.toast(`${mover === 0 && this.session.mode !== 'duo' ? 'Capture' : this.sides[mover].name} +${gain}`);
+    this.prise = null;
     if (r.grandSlam) this.toast('Grand chelem : capture annulée', 'info');
     if (r.sweep && r.outcome) this.toast(r.outcome.reason === 'famine' ? 'Famine : chacun ramasse son camp' : 'Partie bloquée : chacun ramasse son camp', 'info');
     this.busy = false;
@@ -252,6 +258,7 @@ export class GameController {
     else if (e.kind === 'capture') {
       audio.capture(e.chain, e.seeds);
       audio.haptic(25 + e.seeds * 8, s.haptics);
+      if (e.chain === 0 && this.prise) this.annoncerPrise(this.prise);
     } else if (e.kind === 'store') {
       audio.store();
       this.refresh();
@@ -280,6 +287,26 @@ export class GameController {
     this.view.showHint(move);
     this.hooks.onPersist(this.session);
     this.refresh();
+  }
+
+  /** Bandeau qui nomme la prise (« Double prise ! +6 »), du côté de celui qui prend. */
+  private annoncerPrise(p: { mover: Player; cases: number; graines: number }): void {
+    const force = ampleur(p);
+    const titre = titrePrise(p);
+    this.root.dataset.prise = titre;
+    if (this.hooks.fast) return;
+    const moi = p.mover === 0 || this.session.mode === 'duo';
+    const qui = this.session.mode === 'duo' || p.mover === 1 ? this.sides[p.mover].name : null;
+    this.root.querySelector('.prise')?.remove();
+    const el = h(
+      'div.prise',
+      { class: `${moi ? 'moi' : 'eux'} f${force} ${p.mover === 0 ? 'bas' : 'haut'}`, role: 'status' },
+      qui ? h('span.qui', {}, qui) : null,
+      h('span.titre', {}, titre),
+      h('span.gain', {}, `+${p.graines}`),
+    );
+    this.root.append(el);
+    setTimeout(() => el.remove(), 1700);
   }
 
   toast(text: string, kind: 'big' | 'info' = 'big'): void {

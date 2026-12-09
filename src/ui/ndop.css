@@ -181,3 +181,36 @@ h1, h2, h3, .monogram, .toast, .rule .num, .ending .crown { font-weight: 400 !im
   .bande.primary .graines i { animation: none; }
 }
 .btn.small { outline-offset: -4px; }
+
+/* ——— La prise : bandeau qui nomme la capture, du côté de celui qui prend ——— */
+.prise {
+  position: absolute; left: 50%; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 220px; padding: 12px 28px 14px; white-space: nowrap;
+  border-radius: 3px; background: var(--ndop);
+  outline: 2px dashed rgba(242, 236, 220, 0.75); outline-offset: -6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(246, 196, 69, 0.55);
+  color: var(--ecru); text-align: center; pointer-events: none;
+  animation: prise 1.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.prise.bas { top: 62%; }
+.prise.haut { top: 30%; }
+.prise.eux { background: var(--terre); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(242, 236, 220, 0.45); }
+.prise .qui { font-family: var(--sans); font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+.prise .titre { font-family: var(--serif); font-size: 28px; line-height: 1.1; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+.prise .gain { font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--graine); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6), 0 0 18px rgba(246, 196, 69, 0.55); }
+.prise.eux .gain { color: var(--ecru); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
+.prise.f3 .titre { font-size: 32px; }
+.prise.f4 .titre { font-size: 38px; }
+.prise.f4 .gain { font-size: 52px; }
+@keyframes prise {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-4deg); }
+  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(1deg); }
+  24% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+  80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -62%) scale(0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prise { animation: prise-doux 1.6s linear both; }
+  @keyframes prise-doux { 0%, 100% { opacity: 0; transform: translate(-50%, -50%); } 10%, 85% { opacity: 1; transform: translate(-50%, -50%); } }
+}
