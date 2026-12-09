@@ -1,6 +1,7 @@
 import type { GameState, MoveResult, Player } from '../core/rules';
 import type { Layout } from './layout';
 import { slotInPit, slotInStore } from './layout';
+import { ordreMiseEnPlace } from './ceremonie';
 
 /** Emplacements : 0..11 cases, 12 grenier Sud, 13 grenier Nord. */
 export const STORE: Record<Player, number> = { 0: 12, 1: 13 };
@@ -99,6 +100,16 @@ export class SeedField {
     return (this.lists[loc] as Seed[]).length;
   }
 
+  /** Graines déjà arrivées dans un emplacement (celles encore en vol vers lui ne comptent pas). */
+  landed(loc: number, now: number): number {
+    let n = 0;
+    for (const s of this.lists[loc] as Seed[]) {
+      const tw = this.tweens.get(s.id);
+      if (!tw || now >= tw.start + tw.dur) n++;
+    }
+    return n;
+  }
+
   get animating(): boolean {
     return this.resolve !== null;
   }
@@ -147,6 +158,36 @@ export class SeedField {
     return new Promise((res) => {
       this.resolve = res;
       if (t.flight <= 1) this.update(Infinity, () => undefined);
+    });
+  }
+
+  /**
+   * Mise en place d'une partie neuve : les graines partent des greniers et sont distribuées
+   * case par case. Le décompte logique ne change pas (elles sont déjà « dans » leur case),
+   * seule leur trajectoire est animée.
+   */
+  setup(now: number, step: number, flight: number): Promise<void> {
+    this.resolveNow();
+    const order = ordreMiseEnPlace(this.lists.slice(0, 12).map((l) => l.length));
+    const rang = new Map<number, number>();
+    const restant: Record<12 | 13, number> = { 12: 0, 13: 0 };
+    for (const o of order) restant[o.store]++;
+    let tEnd = now;
+    for (const o of order) {
+      const k = rang.get(o.pit) ?? 0;
+      rang.set(o.pit, k + 1);
+      const s = (this.lists[o.pit] as Seed[])[k];
+      if (!s) continue;
+      const start = now + o.index * step;
+      // Prise sur le dessus du tas : le grenier se vide au fil de la distribution.
+      this.tweens.set(s.id, { seed: s, fromLoc: o.store, fromSlot: --restant[o.store], start, dur: flight, lift: 1.1 });
+      this.events.push({ at: start + flight, ev: { kind: 'drop', loc: o.pit, index: o.index, total: order.length } });
+      tEnd = start + flight;
+    }
+    this.finishAt = tEnd;
+    return new Promise((res) => {
+      this.resolve = res;
+      if (flight <= 1 || !order.length) this.update(Infinity, () => undefined);
     });
   }
 

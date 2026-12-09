@@ -127,6 +127,8 @@ function sidesFor(s: Session): [Side, Side] {
 }
 
 function run(s: Session, lesson?: string): void {
+  // Calculé avant d'enregistrer la partie : la main fantôme n'apparaît qu'au tout premier lancement.
+  const guide = s.mode !== 'duo' && s.plies === 0 && isNewcomer(save);
   show(document.createElement('div'));
   app.dataset.screen = 'jeu';
   save.current = s.toSaved();
@@ -135,6 +137,7 @@ function run(s: Session, lesson?: string): void {
     settings: () => save.settings,
     fast: FAST,
     lesson,
+    guide,
     onPersist: (x) => {
       save.current = x.outcome ? null : x.toSaved();
       persist();

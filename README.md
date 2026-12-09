@@ -6,6 +6,7 @@ L'awalé (variante abapa) en version luxueuse, jouable au doigt sur téléphone 
 - **Partie rapide** : six niveaux d'IA, de Novice à Grand Maître (alpha-bêta, approfondissement itératif, table de transposition, calcul dans un Web Worker).
 - **Deux joueurs** sur le même appareil.
 - Aperçu des coups (case d'arrivée, captures), conseil, retour arrière, reprise de la partie en cours après fermeture.
+- **Ouverture de partie** : bandeau de duel (l'adversaire descend, toi tu montes), puis les 48 graines versées des greniers dans les cases, une case et celle d'en face à chaque fois, avec un « toc » qui monte (`src/render/ceremonie.ts`). Au tout premier lancement, une main fantôme montre la case à jouer et son aperçu.
 - Sons et musique synthétisés (balafon, maracas en 12/8), vibrations, hors ligne (PWA).
 
 ## Développement

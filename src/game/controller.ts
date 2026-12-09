@@ -5,6 +5,7 @@ import type { AiClient } from '../ai/client';
 import { audio } from '../audio/audio';
 import { BoardView } from '../render/view';
 import { TIMINGS } from '../render/seeds';
+import { MISE_EN_PLACE, caseGuide, plateauNeuf } from '../render/ceremonie';
 import type { SeedEvent, Timing } from '../render/seeds';
 import { h, initials, painting } from '../ui/dom';
 import { ICONS } from '../ui/icons';
@@ -29,6 +30,8 @@ export interface GameHooks {
   onMenu: () => void;
   /** Conseil pédagogique à afficher en début de partie. */
   lesson?: string;
+  /** Tout premier lancement : une main fantôme montre le premier coup. */
+  guide?: boolean;
 }
 
 const MIN_THINK_MS = 550;
@@ -46,6 +49,9 @@ export class GameController {
   private destroyed = false;
   private turnToken = 0;
   private fedWarned = false;
+  private hand: HTMLElement | null = null;
+  private handTimer = 0;
+  private guided = false;
 
   constructor(
     parent: HTMLElement,
@@ -71,9 +77,74 @@ export class GameController {
     this.view.previewFn = (pit) => (this.hooks.settings().preview ? preview(this.session.state, pit) : null);
     this.view.onPick = (pit) => void this.humanMove(pit);
     this.view.onEvent = (e) => this.onSeedEvent(e);
+    this.canvasDown = () => this.dropHand();
+    this.view.canvas.addEventListener('pointerdown', this.canvasDown);
     this.refresh();
-    if (hooks.lesson) this.toast(hooks.lesson, 'info');
-    void this.nextTurn();
+    void this.opening();
+  }
+
+  private readonly canvasDown: () => void;
+
+  /**
+   * Ouverture d'une partie neuve : les deux joueurs se présentent, puis les 48 graines
+   * sont versées des greniers dans les cases, comme on dresse le plateau à la main.
+   */
+  private async opening(): Promise<void> {
+    if (!this.hooks.fast && this.session.plies === 0 && plateauNeuf(this.session.state)) {
+      this.busy = true;
+      this.refresh();
+      this.duel();
+      await new Promise((r) => setTimeout(r, 380));
+      if (this.destroyed) return;
+      await this.view.playSetup(MISE_EN_PLACE.pas, MISE_EN_PLACE.vol);
+      if (this.destroyed) return;
+      audio.store();
+      audio.haptic(18, this.hooks.settings().haptics);
+      this.busy = false;
+      this.root.dataset.miseEnPlace = 'faite';
+    }
+    if (this.hooks.lesson) this.toast(this.hooks.lesson, 'info');
+    await this.nextTurn();
+  }
+
+  /** Bandeau de duel : l'adversaire descend du haut, toi tu montes du bas. Ne bloque rien. */
+  private duel(): void {
+    const side = (p: Player) => {
+      const s = this.sides[p];
+      const avatar = s.portrait ? painting(s.portrait, 'avatar', s.name, initials(s.name)) : h('div.painting.avatar.fallback', {}, h('span.monogram', {}, initials(s.name) || (p === 0 ? 'S' : 'N')));
+      avatar.style.setProperty('--accent', s.accent);
+      return h(`div.duel-side.${p === 0 ? 'sud' : 'nord'}`, {}, avatar, h('div.duel-who', {}, h('div.duel-name', {}, s.name), h('div.duel-title', {}, s.status)));
+    };
+    const el = h('div.duel', { 'aria-hidden': 'true', 'data-duel': '' }, side(1), h('div.duel-contre', {}, h('span', {}, 'contre')), side(0));
+    this.root.append(el);
+    setTimeout(() => el.remove(), 2100);
+  }
+
+  /** Main fantôme : montre la case à jouer et son aperçu, jusqu'au premier toucher. */
+  private offerGuide(): void {
+    if (!this.hooks.guide || this.guided || this.hooks.fast) return;
+    const legal = legalMoves(this.session.state);
+    const pit = caseGuide(legal, (p) => preview(this.session.state, p)?.gain ?? 0);
+    const c = this.view.pitCenter(pit);
+    if (!c) return;
+    this.guided = true;
+    this.handTimer = window.setTimeout(() => {
+      if (this.destroyed || !this.session.isHumanTurn() || this.busy) return;
+      const hand = h('div.ghost-hand', { 'aria-hidden': 'true', html: ICONS.hand });
+      hand.style.left = `${c.x}px`;
+      hand.style.top = `${c.y}px`;
+      hand.style.setProperty('--r', `${c.r}px`);
+      this.root.append(hand);
+      this.hand = hand;
+      this.view.setGuide(pit);
+    }, 700);
+  }
+
+  private dropHand(): void {
+    clearTimeout(this.handTimer);
+    this.hand?.remove();
+    this.hand = null;
+    this.view.setGuide(-1);
   }
 
   private card(p: Player): HTMLElement {
@@ -131,6 +202,7 @@ export class GameController {
       this.setStatus(turn, this.session.mode === 'duo' ? 'À toi de jouer' : 'À toi de jouer');
       this.view.setLegal(legalMoves(st));
       this.refresh();
+      this.offerGuide();
       return;
     }
     this.view.setLegal([]);
@@ -155,6 +227,7 @@ export class GameController {
   }
 
   private async play(pit: number): Promise<void> {
+    this.dropHand();
     this.busy = true;
     this.view.setLegal([]);
     this.refresh();
@@ -228,6 +301,7 @@ export class GameController {
 
   destroy(): void {
     this.destroyed = true;
+    this.dropHand();
     this.ai.cancelAll();
     this.view.destroy();
     this.root.remove();

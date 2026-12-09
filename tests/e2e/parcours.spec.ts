@@ -131,3 +131,33 @@ test('abandon en campagne : défaite comptée', async ({ page }) => {
   const s = (await savedData(page)) as { campaign: Record<string, { losses: number }> };
   expect(s.campaign.ngo?.losses).toBe(1);
 });
+
+test('ouverture : duel, graines versées des greniers, main fantôme au tout premier coup', async ({ page }) => {
+  // Sans « ?rapide » : on veut voir la vraie mise en scène.
+  await page.goto('./');
+  await expectScreen(page, 'titre');
+  await page.click('[data-action=premiere-partie]');
+  await expectScreen(page, 'jeu');
+  // Le bandeau de duel présente Mama Ngo face au joueur, sans bloquer la main.
+  const duel = page.locator('[data-duel]');
+  await expect(duel).toBeVisible();
+  await expect(duel).toContainText('Mama Ngo');
+  await expect(duel).toHaveCSS('pointer-events', 'none');
+  // Pendant la distribution, on ne peut pas jouer.
+  expect((await snap(page))?.busy).toBe(true);
+  await expect(page.locator('.game')).toHaveAttribute('data-mise-en-place', 'faite', { timeout: 10_000 });
+  await expect(duel).toHaveCount(0, { timeout: 5_000 });
+  const g = await snap(page);
+  expect(g?.state.pits).toEqual(Array(12).fill(4));
+  // Main fantôme posée sur une case jouable.
+  const hand = page.locator('.ghost-hand');
+  await expect(hand).toBeVisible();
+  const box = (await hand.boundingBox())!;
+  const tip = { x: box.x + box.width / 2, y: box.y };
+  const pit = g!.legal.find((p) => Math.hypot(g!.pits[p]!.x - tip.x, g!.pits[p]!.y - tip.y) < g!.pits[p]!.r);
+  expect(pit).toBeDefined();
+  // Un toucher sur la case montrée joue le coup et efface la main.
+  await page.mouse.click(g!.pits[pit!]!.x, g!.pits[pit!]!.y);
+  await expect(hand).toHaveCount(0);
+  await page.waitForFunction(() => (window as unknown as { __kevawale: { game: () => { state: { ply: number } } | null } }).__kevawale.game()?.state.ply !== 0);
+});
