@@ -44,6 +44,7 @@ export class BoardView {
   private flash = new Map<number, number>();
   private hintPit = -1;
   private hintUntil = 0;
+  private guide = -1;
   insets = { top: 0, bottom: 0 };
   onPick: ((pit: number) => void) | null = null;
   onEvent: ((e: SeedEvent) => void) | null = null;
@@ -122,6 +123,26 @@ export class BoardView {
     this.hintPit = -1;
     this.dirty = true;
     await this.field.animate(r, mover, performance.now(), t);
+    this.dirty = true;
+  }
+
+  /** Mise en place animée d'une partie neuve (graines versées depuis les greniers). */
+  async playSetup(step: number, flight: number): Promise<void> {
+    this.hover = this.pressed = -1;
+    this.dirty = true;
+    await this.field.setup(performance.now(), step, flight);
+    this.dirty = true;
+  }
+
+  /** Position d'une case à l'écran (px CSS, repère du canvas). */
+  pitCenter(pit: number): { x: number; y: number; r: number } | null {
+    const p = this.layout.pits[pit];
+    return p ? { x: p.x, y: p.y, r: p.r } : null;
+  }
+
+  /** Montre l'aperçu d'une case comme si le doigt la survolait (main fantôme). */
+  setGuide(pit: number): void {
+    this.guide = pit;
     this.dirty = true;
   }
 
@@ -234,7 +255,7 @@ export class BoardView {
     ctx.drawImage(this.staticLayer, 0, 0, l.w, l.h);
     this.drawHighlights(now);
     this.drawSeeds(now);
-    this.drawLabels();
+    this.drawLabels(now);
     this.drawParticles();
   }
 
@@ -273,7 +294,7 @@ export class BoardView {
       }
     }
     // Survol / appui : case choisie et aperçu (arrivée, captures).
-    const sel = this.pressed >= 0 ? this.pressed : this.hover;
+    const sel = this.pressed >= 0 ? this.pressed : this.hover >= 0 ? this.hover : this.guide;
     if (sel >= 0 && this.legal.includes(sel)) {
       const p = l.pits[sel];
       if (p) {
@@ -361,7 +382,7 @@ export class BoardView {
     }
   }
 
-  private drawLabels(): void {
+  private drawLabels(now: number): void {
     if (!this.showCounts) return;
     const { ctx, layout: l } = this;
     const fs = Math.max(11, l.cell * 0.2);
@@ -369,7 +390,7 @@ export class BoardView {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     l.labels.forEach((pos, i) => {
-      const n = this.field.count(i);
+      const n = this.field.animating ? this.field.landed(i, now) : this.field.count(i);
       const w = fs * (n >= 10 ? 1.9 : 1.5);
       ctx.fillStyle = 'rgba(15,8,4,0.55)';
       roundRect(ctx, { x: pos.x - w / 2, y: pos.y - fs * 0.7, w, h: fs * 1.4 }, fs * 0.7);
