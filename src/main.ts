@@ -5,6 +5,7 @@ import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import './ui/style.css';
 import './ui/ndop.css';
+import './ui/rapide.css';
 import { levelProfile, LEVELS } from './ai/search';
 import type { AiProfile } from './ai/search';
 import { AiClient } from './ai/client';
@@ -24,6 +25,7 @@ import { asset, clear } from './ui/dom';
 import { campaignMap, endingScreen, masterIntro, pauseDialog, resultDialog } from './ui/campaign';
 import { quickSetup, rulesScreen, settingsScreen } from './ui/menus';
 import { titleScreen } from './ui/titre';
+import { accentNiveau } from './ui/adversaire';
 import { initNatif, isNative } from './native/natif';
 import { BOUTONS_RETOUR, type ActionRetour, type EtatRetour } from './native/retour';
 import { countUp, seedRain } from './ui/celebrate';
@@ -123,7 +125,7 @@ function sidesFor(s: Session): [Side, Side] {
     return [me, { name: m.name, status: m.title, portrait: m.portrait, accent: m.accent, profile: capped(m.profile) }];
   }
   const l = LEVELS.find((x) => x.id === s.level) ?? LEVELS[2]!;
-  return [me, { name: l.name, status: `Adversaire · niveau ${l.id}/6`, portrait: null, accent: '#c45a32', profile: capped(levelProfile(l.id)) }];
+  return [me, { name: l.name, status: `Adversaire · niveau ${l.id}/6`, portrait: null, embleme: l.id, accent: accentNiveau(l.id), profile: capped(levelProfile(l.id)) }];
 }
 
 function run(s: Session, lesson?: string): void {

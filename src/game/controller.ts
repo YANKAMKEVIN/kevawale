@@ -11,6 +11,7 @@ import { reducedMotion } from '../ui/celebrate';
 import type { SeedEvent, Timing } from '../render/seeds';
 import { h, initials, painting } from '../ui/dom';
 import { ICONS } from '../ui/icons';
+import { emblemeSvg } from '../ui/adversaire';
 import type { Session } from './session';
 import type { Settings } from '../save/schema';
 
@@ -19,8 +20,17 @@ export interface Side {
   status: string;
   portrait: string | null;
   accent: string;
+  /** Niveau de partie rapide : son emblème remplace les initiales. */
+  embleme?: number;
   /** Profil d'IA, ou null si ce camp est joué par un humain. */
   profile: AiProfile | null;
+}
+
+/** Portrait peint, emblème de niveau, ou initiales. */
+function avatarDe(s: Side, p: Player): HTMLElement {
+  if (s.portrait) return painting(s.portrait, 'avatar', s.name, initials(s.name));
+  if (s.embleme) return h('div.painting.avatar.embleme', { html: emblemeSvg(s.embleme), 'data-embleme': String(s.embleme) });
+  return h('div.painting.avatar.fallback', {}, h('span.monogram', {}, initials(s.name) || (p === 0 ? 'S' : 'N')));
 }
 
 export interface GameHooks {
@@ -116,7 +126,7 @@ export class GameController {
   private duel(): void {
     const side = (p: Player) => {
       const s = this.sides[p];
-      const avatar = s.portrait ? painting(s.portrait, 'avatar', s.name, initials(s.name)) : h('div.painting.avatar.fallback', {}, h('span.monogram', {}, initials(s.name) || (p === 0 ? 'S' : 'N')));
+      const avatar = avatarDe(s, p);
       avatar.style.setProperty('--accent', s.accent);
       return h(`div.duel-side.${p === 0 ? 'sud' : 'nord'}`, {}, avatar, h('div.duel-who', {}, h('div.duel-name', {}, s.name), h('div.duel-title', {}, s.status)));
     };
@@ -154,7 +164,7 @@ export class GameController {
 
   private card(p: Player): HTMLElement {
     const s = this.sides[p];
-    const avatar = s.portrait ? painting(s.portrait, 'avatar', s.name, initials(s.name)) : h('div.painting.avatar.fallback', {}, h('span.monogram', {}, initials(s.name) || (p === 0 ? 'S' : 'N')));
+    const avatar = avatarDe(s, p);
     avatar.style.setProperty('--accent', s.accent);
     const status = h('div.status', {}, s.status);
     const score = h('div.score', { 'data-score': String(p) }, '0');
