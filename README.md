@@ -8,6 +8,9 @@ L'awalé (variante abapa) en version luxueuse, jouable au doigt sur téléphone 
 - Aperçu des coups (case d'arrivée, captures), conseil, retour arrière, reprise de la partie en cours après fermeture.
 - **Ouverture de partie** : bandeau de duel (l'adversaire descend, toi tu montes), puis les 48 graines versées des greniers dans les cases, une case et celle d'en face à chaque fois, avec un « toc » qui monte (`src/render/ceremonie.ts`). Au tout premier lancement, une main fantôme montre la case à jouer et son aperçu.
 - **La prise** : chaque capture est nommée (« Prise ! », « Double prise ! », « Triple prise ! », « Razzia ! ») sur un bandeau du côté de celui qui prend, avec le gain en gros. Onde de choc sur la case prise, « +N » qui s'envole vers le grenier, médaillon du grenier qui bondit et compte les graines à leur arrivée, secousse du plateau sur les grosses prises (coupée en mouvement réduit) (`src/render/prise.ts`, `src/render/scene-prise.ts`).
+- **Choisir son adversaire** (1.5) : en partie rapide, chaque niveau a son emblème, une case vue de dessus avec autant de graines que le niveau (une pour le Novice, six pour le Grand Maître), cerclée de sa couleur. L'emblème suit l'adversaire en jeu, à la place de l'initiale. Les six niveaux tiennent dans l'écran du téléphone, et le bouton « Jouer contre … », toujours visible en bas, nomme l'adversaire choisi (`src/ui/adversaire.ts`).
+
+  ![Avant / après : choisir son adversaire](docs/captures/adversaire-avant-apres.webp)
 - Sons et musique synthétisés (balafon, maracas en 12/8), vibrations, hors ligne (PWA).
 
 ## Développement

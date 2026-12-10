@@ -3,6 +3,7 @@ import type { Player } from '../core/rules';
 import type { SaveData, Settings, AnimSpeed } from '../save/schema';
 import { h } from './dom';
 import { ICONS } from './icons';
+import { accentNiveau, bilanCourt, emblemeSvg, titreJouer } from './adversaire';
 
 export function header(title: string, sub: string | null, onBack: () => void): HTMLElement {
   return h(
@@ -16,21 +17,31 @@ export function header(title: string, sub: string | null, onBack: () => void): H
 export function quickSetup(save: SaveData, onStart: (level: number, starter: Player) => void, onBack: () => void): HTMLElement {
   let level = 3;
   let starter: Player | 'hasard' = 0;
+  const blurb = h('p.rapide-blurb', { 'aria-live': 'polite' });
+  const jouer = h('button.btn.primary.rapide-jouer', { 'data-action': 'jouer', onclick: () => onStart(level, starter === 'hasard' ? (Math.random() < 0.5 ? 0 : 1) : starter) });
   const cards = LEVELS.map((l) => {
-    const t = save.quick[String(l.id)];
+    const bilan = bilanCourt(save.quick[String(l.id)]);
     const c = h(
-      'button.card',
-      { 'data-level': String(l.id), onclick: () => select(l.id) },
+      'button.card.adversaire',
+      { 'data-level': String(l.id), 'aria-label': `${l.name}, niveau ${l.id} sur 6. ${l.blurb}`, onclick: () => select(l.id) },
+      h('div.embleme', { html: emblemeSvg(l.id) }),
       h('h3', {}, l.name),
-      h('p', {}, l.blurb),
       h('div.pips', {}, ...LEVELS.map((_, i) => h('i', { class: i < l.id ? 'on' : undefined }))),
-      t ? h('div.record', {}, `${t.wins} victoire${t.wins > 1 ? 's' : ''} · ${t.losses} défaite${t.losses > 1 ? 's' : ''}${t.draws ? ` · ${t.draws} nulle${t.draws > 1 ? 's' : ''}` : ''}`) : null,
+      bilan ? h('div.record', {}, bilan) : null,
     );
+    c.style.setProperty('--accent', accentNiveau(l.id));
     return c;
   });
   const select = (id: number) => {
     level = id;
-    cards.forEach((c) => c.classList.toggle('selected', c.dataset.level === String(id)));
+    const l = LEVELS.find((x) => x.id === id);
+    cards.forEach((c) => {
+      const on = c.dataset.level === String(id);
+      c.classList.toggle('selected', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+    blurb.textContent = l?.blurb ?? '';
+    jouer.textContent = titreJouer(l?.name ?? '');
   };
   select(level);
   const seg = segmented<Player | 'hasard'>(
@@ -43,17 +54,11 @@ export function quickSetup(save: SaveData, onStart: (level: number, starter: Pla
     (v) => (starter = v),
   );
   return h(
-    'div.screen',
+    'div.screen.rapide',
     { 'data-screen': 'rapide' },
     header('Partie rapide', 'Choisis ton adversaire', onBack),
-    h(
-      'div.content',
-      {},
-      h('div.grid', {}, ...cards),
-      h('div.field-label', {}, 'Qui commence ?'),
-      seg,
-      h('div.actions', {}, h('button.btn.primary', { 'data-action': 'jouer', onclick: () => onStart(level, starter === 'hasard' ? (Math.random() < 0.5 ? 0 : 1) : starter) }, 'Jouer')),
-    ),
+    h('div.content', {}, h('div.grid.adversaires', {}, ...cards)),
+    h('div.rapide-pied', {}, blurb, h('div.field-label', {}, 'Qui commence ?'), seg, jouer),
   );
 }
 
